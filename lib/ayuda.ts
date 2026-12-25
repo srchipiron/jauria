@@ -1006,8 +1006,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Hay un resumen del año para la asamblea?",
     respuesta:
-      "Sí: «Resumen del año» (en el menú o en el panel de la junta). Salidas, km, cuánta gente fue, socios nuevos, noticias, fotos, la salida con más gente y el podio del ranking; la junta ve también lo cobrado en cuotas. Se puede imprimir o guardar en PDF.",
-    palabras: "resumen año anual asamblea memoria estadisticas imprimir pdf balance",
+      "Sí: «Resumen del año» (en el menú o en el panel de la junta). Salidas, km, cuánta gente fue, socios nuevos, noticias, fotos, la salida con más gente y el podio del ranking; la junta ve también lo cobrado en cuotas. Se puede imprimir, guardar en PDF o compartir en una imagen con las cifras, sin nombres, para WhatsApp. El 1 de enero, a las 11, te avisa la campana de que ya está el del año que termina.",
+    palabras: "resumen año anual asamblea memoria estadisticas imprimir pdf balance compartir imagen whatsapp enero",
     donde: { texto: "Ver el resumen", ruta: "/resumen" },
   },
 ];

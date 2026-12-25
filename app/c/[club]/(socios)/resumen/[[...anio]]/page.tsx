@@ -5,11 +5,12 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { BotonImprimir } from "@/components/boton-imprimir";
+import { CompartirTarjeta } from "@/components/compartir-tarjeta";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { urlDeFoto } from "@/lib/fotos";
 import { fechaConAnio, isoAFechaLocal } from "@/lib/formato";
-import { puestoEn } from "@/lib/manada";
-import { exigirSocio } from "@/lib/sesion";
+import { puestoEn, temporadaPorCerrar } from "@/lib/manada";
+import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { SinPlan } from "@/components/sin-plan";
 import { crearCliente } from "@/lib/supabase/server";
 import { esClub, nombreVisible, palabras } from "@/lib/tipos";
@@ -72,6 +73,8 @@ export default async function ResumenDelAnio({ params }: { params: Promise<{ clu
     supabase.rpc("resumen_del_anio", { p_club: club.id, p_anio: anio }).maybeSingle(),
     supabase.rpc("manada", { p_club: club.id, p_anio: anio }),
     supabase.from("salida_fotos").select("id, ruta").eq("club_id", club.id).gte("creada_en", desde).lt("creada_en", hasta).order("creada_en", { ascending: false }).limit(6),
+    // En enero, abrir el del año que acaba de terminar da por visto su aviso.
+    anio === temporadaPorCerrar(new Date()) ? supabase.rpc("marcar_visto", { p_canal: "anio", p_ref: club.id }) : null,
   ]);
   const r = resumenData as Resumen | null;
   const podio = ((manadaData ?? []) as { usuario_id: string; nombre: string; mote: string | null; foto_ruta: string | null; puntos: number; rutas: number }[])
@@ -187,6 +190,19 @@ export default async function ResumenDelAnio({ params }: { params: Promise<{ clu
       ) : (
         <Vacio>Todavía no hay nada que contar de {anio}. En cuanto haya salidas, aquí saldrá el resumen.</Vacio>
       )}
+
+      {r && r.salidas > 0 ? (
+        <div className="no-imprimir">
+          <CompartirTarjeta
+            imagen={`/c/${slug}/tarjeta-del-anio/${anio}`}
+            enlace={`${await direccionDelSitio()}/c/${slug}`}
+            texto={`🏍️ Así ha sido nuestro ${anio}: ${numero.format(r.salidas)} ${r.salidas === 1 ? "salida" : "salidas"}`}
+            fichero={`${slug}-${anio}`}
+            rotulo={`Compartid vuestro ${anio}`}
+            detalle={`En una imagen, sin nombres.${club.privado ? "" : ` Lleva a la web del ${palabras(club.tipo).club}.`}`}
+          />
+        </div>
+      ) : null}
 
       <div className="no-imprimir flex flex-col items-start gap-2">
         <BotonImprimir />

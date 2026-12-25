@@ -75,6 +75,53 @@ export function trazadoEnCaja(ruta: Punto[], ancho = CAJA.ancho, alto = CAJA.alt
   };
 }
 
+/** El escudo (la inicial, en el color del club) y su nombre. */
+function Club({ nombre, color: c }: { nombre: string; color: string }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
+      <div
+        style={{
+          width: 72,
+          height: 72,
+          borderRadius: 18,
+          background: c,
+          color: FONDO,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontSize: 42,
+          fontWeight: 700,
+        }}
+      >
+        {inicial(nombre)}
+      </div>
+      <div style={{ fontSize: 38, fontWeight: 700, color: "#e7e1dc", maxWidth: 820 }}>{nombre}</div>
+    </div>
+  );
+}
+
+/** Abajo, la web del club y Jauría. */
+function Pie({ web }: { web: string }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "2px solid #3a332e", paddingTop: 30 }}>
+      <div style={{ fontSize: 36, fontWeight: 700, color: "#fbfaf9" }}>{web}</div>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 28, color: "#cdc6bf" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+        <img src={ICONO} width={44} height={44} />
+        Jauría
+      </div>
+    </div>
+  );
+}
+
+async function opciones() {
+  const fonts = await cargarFuentes().catch((e) => {
+    console.error("Tarjeta sin su letra:", e);
+    return undefined;
+  });
+  return { ...TAMANO_TARJETA, fonts };
+}
+
 export async function tarjetaDeSalida({
   color,
   club,
@@ -126,44 +173,42 @@ export async function tarjetaDeSalida({
 
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "56px 72px 60px" }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
-              <div
-                style={{
-                  width: 72,
-                  height: 72,
-                  borderRadius: 18,
-                  background: c,
-                  color: FONDO,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 42,
-                  fontWeight: 700,
-                }}
-              >
-                {inicial(club)}
-              </div>
-              <div style={{ fontSize: 38, fontWeight: 700, color: "#e7e1dc", maxWidth: 820 }}>{club}</div>
-            </div>
+            <Club nombre={club} color={c} />
             <div style={{ marginTop: 30, fontFamily: "Titular", fontSize: tamTitulo, fontWeight: 800, fontStyle: "italic", textTransform: "uppercase", lineHeight: 0.95 }}>{titulo}</div>
             <div style={{ marginTop: 26, fontSize: 40, fontWeight: 700, color: "#e7e1dc" }}>{[fecha, datos].filter(Boolean).join(" · ")}</div>
             {hicimos ? <div style={{ marginTop: 18, fontSize: 48, fontWeight: 700, color: c }}>{hicimos}</div> : null}
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "2px solid #3a332e", paddingTop: 30 }}>
-            <div style={{ fontSize: 36, fontWeight: 700, color: "#fbfaf9" }}>{web}</div>
-            <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 28, color: "#cdc6bf" }}>
-              {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-              <img src={ICONO} width={44} height={44} />
-              Jauría
-            </div>
-          </div>
+          <Pie web={web} />
         </div>
       </div>
     ),
-    { ...TAMANO_TARJETA, fonts: await cargarFuentes().catch((e) => {
-        console.error("Tarjeta de salida sin su letra:", e);
-        return undefined;
-      }) },
+    await opciones(),
+  );
+}
+
+/** El año del club en cifras, para WhatsApp o historias: sin nombres ni fotos de nadie. */
+export async function tarjetaDelAnio({ color, club, anio, cifras, web }: { color?: string | null; club: string; anio: number; cifras: { valor: string; texto: string }[]; web: string }) {
+  const c = legibleSobreOscuro(colorSeguro(color));
+  return new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: FONDO, color: "#fbfaf9", fontFamily: "Barlow", padding: "72px 72px 60px" }}>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <Club nombre={club} color={c} />
+          <div style={{ marginTop: 44, display: "flex", fontFamily: "Titular", fontSize: 88, fontWeight: 800, fontStyle: "italic", textTransform: "uppercase", lineHeight: 0.9 }}>Nuestro año</div>
+          <div style={{ display: "flex", fontFamily: "Titular", fontSize: 300, fontWeight: 800, fontStyle: "italic", lineHeight: 0.9, color: c }}>{String(anio)}</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          {cifras.map((x) => (
+            <div key={x.texto} style={{ display: "flex", alignItems: "baseline", gap: 24, borderTop: "2px solid #3a332e", padding: "18px 0 14px" }}>
+              <div style={{ fontFamily: "Titular", fontSize: 120, fontWeight: 800, fontStyle: "italic", lineHeight: 1 }}>{x.valor}</div>
+              <div style={{ fontSize: 46, fontWeight: 700, color: "#cdc6bf" }}>{x.texto}</div>
+            </div>
+          ))}
+        </div>
+        <Pie web={web} />
+      </div>
+    ),
+    await opciones(),
   );
 }

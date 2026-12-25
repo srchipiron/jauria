@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page, request as playwrightRequest } from "@playwright/test";
 import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { crc32, deflateSync } from "node:zlib";
@@ -2564,6 +2564,18 @@ test("la junta añade un comercio amigo, sale en la web del club, y hay document
     await page.goto("/c/demo/resumen");
     await expect(page.getByRole("heading", { level: 1, name: /El año \d{4}/ })).toBeVisible();
     await expect(page.getByRole("button", { name: "Imprimir o guardar en PDF" })).toBeVisible();
+    // El año en una imagen, sin nombres; sin entrar no la da, y de un año sin salidas no hay.
+    // El de la última salida ya hecha de los datos de ejemplo (hace 9 días): a primeros de enero es el año pasado.
+    const anio = new Date(Date.now() - 9 * 86_400_000).getFullYear();
+    await page.goto(`/c/demo/resumen/${anio}`);
+    await expect(page.getByRole("region", { name: "Compartir como imagen" })).toContainText(`Compartid vuestro ${anio}`);
+    const imagen = await page.request.get(`/c/demo/tarjeta-del-anio/${anio}`);
+    expect(imagen.headers()["content-type"]).toBe("image/png");
+    expect((await imagen.body()).length).toBeGreaterThan(20_000);
+    expect((await page.request.get("/c/demo/tarjeta-del-anio/2021")).status()).toBe(404);
+    const fuera = await playwrightRequest.newContext({ baseURL: new URL(page.url()).origin });
+    expect((await fuera.get(`/c/demo/tarjeta-del-anio/${anio}`)).status()).toBe(404);
+    await fuera.dispose();
   } finally {
     await servicio.from("comercios").delete().eq("nombre", COMERCIO);
     await servicio.from("documentos").delete().eq("titulo", "Estatutos de recorrido");

@@ -72,8 +72,8 @@ const config: NextConfig = {
     // algo lentilla».
     staleTimes: { dynamic: 30, static: 180 },
   },
-  // La tarjeta de una salida (imagen para compartir) lee la letra de disco: que se publique con ella.
-  outputFileTracingIncludes: { "tarjeta.png": ["./lib/fuentes/*.ttf"] },
+  // Las tarjetas para compartir (la de una salida y la del año) leen la letra de disco: que se publique con ellas.
+  outputFileTracingIncludes: { "tarjeta.png": ["./lib/fuentes/*.ttf"], "tarjeta-del-anio": ["./lib/fuentes/*.ttf"] },
   // Cabeceras de seguridad: no se mete la app dentro de otra web, el navegador no adivina tipos de fichero,
   // y el enlace de una invitación (que lleva su secreto) no se cuela a otras webs.
   async headers() {
