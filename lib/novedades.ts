@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.89",
+    fecha: "2026-12-26",
+    titulo: "Las rutas y los sitios de Google Maps, con su enlace",
+    cambios: [
+      "Pega en la salida el enlace de una ruta de Google Maps y se dibuja sola en el mapa, con todas sus paradas. Igual que con Kurviger.",
+      "¿Te han mandado por WhatsApp dónde quedáis? En «Dónde quedáis», toca «Pegar sitio» y pega ese enlace: el mapa va al sitio y pone su nombre. Si Google no trae el punto exacto, te pide que lo toques.",
+      "Con un enlace de Calimoto te digo cómo sacar el GPX, que es la única forma que dejan.",
+    ],
+  },
+  {
     version: "0.89.88",
     fecha: "2026-12-26",
     titulo: "La salida entera, en un solo mapa",
@@ -48,18 +58,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "A quien no tiene cuenta no le puedo avisar yo. Su móvil, sí.",
   },
-  {
-    version: "0.89.86",
-    fecha: "2026-12-26",
-    titulo: "Repaso a fondo, para el dedo y para la carretera",
-    cambios: [
-      "Si se va la cobertura y la pantalla llega a medias, se vuelve a pedir sola en cuanto hay red.",
-      "«Volver» en todas las pantallas que no lo tenían: descuentos, cuotas, peligros, tu carné…",
-      "La ayuda, por temas: tocas uno y salen solo sus preguntas.",
-      "«Rutas abiertas» te dice por dónde seguir cuando no hay ninguna por venir.",
-    ],
-    nota: "He ido pantalla por pantalla con el móvil en la mano. Si algo se te atasca, dímelo.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -67,6 +65,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "«Volver» te deja donde estabas, la ayuda va por temas y, si una pantalla se corta por la cobertura, se vuelve a pedir sola.",
       "La app instalada en Android va derecha a tu club al abrirla; si estás en más de uno, al último que miraste.",
       "En «Resumen del año» hay una imagen con vuestras salidas, los km y cuántos habéis rodado, sin nombres; y el 1 de enero la campana te avisa de que ya está el del año que termina.",
       "En «Junta» → «Invitar» eliges a quién: al grupo de WhatsApp entero, con el mensaje ya escrito y la próxima salida; a una persona; o a quien tengas delante, con un código grande.",

@@ -4,13 +4,14 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { ClipboardPaste, FileUp, Flag, History, Link2, LocateFixed, MapPin, RotateCcw, Route, Trash2, Undo2, Wand2 } from "lucide-react";
 import { meterMarca, mismoSitio, moverMarca } from "@/components/dibujar-ruta";
 import { LienzoDeRuta, type Encuadre } from "@/components/lienzo-de-ruta";
+import { PegarSitio, SOLO_CERCA } from "@/components/pegar-sitio";
 import { ProponerVuelta } from "@/components/proponer-vuelta";
 import { Button } from "@/components/ui/button";
 import { Campo, Input } from "@/components/ui/input";
 import { curvasDe } from "@/lib/curvas";
-import { enlaceDeKurviger, enlaceParaGuardar, type RutaDeKurviger } from "@/lib/enlace-de-kurviger";
+import { appDelEnlace, enlaceParaGuardar, enlaceQueSeTrae, esDeCalimoto, type RutaDeEnlace, type SitioCerca, type SitioDeEnlace } from "@/lib/enlace-de-ruta";
 import { fechaCorta } from "@/lib/formato";
-import { aligerar, kilometros, leerCoordenadas, nombreDeGpx, puntosDeGpx, type Punto } from "@/lib/gpx";
+import { aligerar, kilometros, nombreDeGpx, puntosDeGpx, type Punto } from "@/lib/gpx";
 import type { PuntoHabitual, RutaDeAntes } from "@/lib/inicio-mapa";
 import { rutaGuardada, type RutaGuardada } from "@/lib/ruta-guardada";
 import { MAXIMO_DE_MARCAS } from "@/lib/ruta-por-carretera";
@@ -36,7 +37,7 @@ export type PropsDelMapa = {
   soloRuta?: boolean;
   /** Abrirlo ya en la ruta (se llega con una de otra app). */
   empezarEnLaRuta?: boolean;
-  /** Un enlace que acaba de llegar (compartido desde otra app): si es de Kurviger, se trae solo. */
+  /** Un enlace que acaba de llegar (compartido desde otra app): si es de Kurviger o de Google Maps, se trae solo. */
   enlaceNuevo?: string | null;
   /** Cada vez que cambia la ruta, con sus km y su nombre. */
   alCambiarRuta?: (r: { km: number; nombre: string } | null) => void;
@@ -44,9 +45,9 @@ export type PropsDelMapa = {
 
 type Panel = "vuelta" | "enlace" | "antes" | null;
 const DIBUJADA = "Ruta dibujada en Jauría";
-const DE_KURVIGER = "Ruta de Kurviger";
+const sinNombre = (app: string) => `Ruta de ${app}`;
 /** Nombres que pone la app cuando la ruta no trae el suyo: no sirven para llamar así a la salida. */
-export const NOMBRES_DE_RELLENO = [DIBUJADA, DE_KURVIGER];
+export const NOMBRES_DE_RELLENO = [DIBUJADA, sinNombre("Kurviger"), sinNombre("Google Maps")];
 
 /**
  * Un solo mapa para todo (Javi, 26/12/2026: «¿puedes hacer que se haga todo desde un mismo mapa?»; antes había uno para
@@ -102,8 +103,11 @@ export function MapaDeLaSalida({
   const [metidos, setMetidos] = useState<Punto[]>([]);
   const [panel, setPanel] = useState<Panel>(enlaceNuevo ? "enlace" : null);
   const [enlace, setEnlace] = useState(enlaceNuevo ?? rutaEnlace ?? "");
-  const [pegar, setPegar] = useState(false);
-  const [coordenadas, setCoordenadas] = useState("");
+  /** `null`: aún no se ha abierto. */
+  const [pegar, setPegar] = useState<boolean | null>(null);
+  const [mirandoSitio, setMirandoSitio] = useState(false);
+  /** El nombre que ha puesto la app con el punto: cambia con él. El que escribe la persona no se toca. */
+  const lugarPuesto = useRef<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [nota, setNota] = useState<string | null>(null);
   const [cargando, setCargando] = useState<string | null>(null);
@@ -146,7 +150,7 @@ export function MapaDeLaSalida({
   }, [ruta, buscando]);
 
   // Mientras se busca el camino no se guarda: se iría la ruta de antes, o ninguna.
-  const ocupado = cargando === "enlace" ? "Espera un momento: estamos trayendo la ruta." : cargando ? "Espera un momento: estamos trayendo esa ruta." : proponiendo ? "Espera un momento: estamos buscando una vuelta." : buscando ? "Espera un momento: estamos buscando el camino." : "";
+  const ocupado = mirandoSitio ? "Espera un momento: estamos mirando dónde está ese sitio." : cargando === "enlace" ? "Espera un momento: estamos trayendo la ruta." : cargando ? "Espera un momento: estamos trayendo esa ruta." : proponiendo ? "Espera un momento: estamos buscando una vuelta." : buscando ? "Espera un momento: estamos buscando el camino." : "";
   useEffect(() => espera.current?.setCustomValidity(ocupado), [ocupado]);
   useEffect(() => () => trayendo.current?.abort(), []);
 
@@ -164,7 +168,7 @@ export function MapaDeLaSalida({
   /** El enlace de otra ruta (el que trajo la que se quita) ya no vale; uno puesto a mano para esta, sí. */
   function soltarEnlace() {
     const { enlace: e } = ahora.current;
-    if (enlaceDeKurviger(e) || (rutaInicial && e && e === rutaEnlace)) setEnlace("");
+    if (enlaceQueSeTrae(e) || (rutaInicial && e && e === rutaEnlace)) setEnlace("");
   }
 
   /** Con mala cobertura, que no se quede esperando para siempre. */
@@ -265,24 +269,62 @@ export function MapaDeLaSalida({
     if (punto && !ruta && !dibujando) setEncuadre({ puntos: [punto], zoom: 11 });
   }
 
-  async function traerDeKurviger(de: string) {
+  function ponerSitio(p: Punto, suNombre: string | null) {
+    moverPunto(p, true);
+    ponerLugar(suNombre);
+  }
+
+  function acercarA(p: Punto, suNombre: string | null) {
+    // El que hubiera puesto la app era de otro sitio.
+    if (lugarPuesto.current && lugar === lugarPuesto.current) moverPunto(null);
+    ponerLugar(suNombre);
+    setEncuadre({ puntos: [p], zoom: 14 });
+  }
+
+  function ponerLugar(suNombre: string | null) {
+    const deLaApp = lugarPuesto.current;
+    if (suNombre) lugarPuesto.current = suNombre;
+    setLugar((l) => (!l.trim() || l === deLaApp ? (suNombre ?? "") : l));
+  }
+
+  async function traerElEnlace(de: string) {
     parar();
     const mio = new AbortController();
     trayendo.current = mio;
     const tope = conTope(mio);
     setCargando("enlace");
     try {
-      const r = await fetch(`/api/kurviger?enlace=${encodeURIComponent(de)}`, { signal: mio.signal });
-      const leido = (await r.json()) as RutaDeKurviger & { error?: string };
+      const r = await fetch(`/api/enlace-de-ruta?enlace=${encodeURIComponent(de)}`, { signal: mio.signal });
+      const leido = (await r.json()) as (RutaDeEnlace | SitioDeEnlace | SitioCerca) & { error?: string };
       if (mio.signal.aborted) return;
       setCargando(null);
       if (!r.ok) return setAviso(leido.error ?? "No hemos podido traer la ruta.");
-      ponerMarcas(leido.marcas, { nombre: leido.nombre ?? DE_KURVIGER, sinAutovias: leido.sinAutovias, sinRepetir: leido.sinRepetir, atada: false });
+      if ("sitio" in leido || "cerca" in leido) {
+        // «Quedamos aquí»: no es una ruta, pero dice dónde.
+        setEnlace("");
+        if (soloRuta || (elPunto.current.donde && !elPunto.current.propuesto)) return setAviso("Ese enlace es de un sitio, no de una ruta.");
+        if ("sitio" in leido) ponerSitio(leido.sitio, leido.nombre);
+        else {
+          acercarA(leido.cerca, leido.nombre);
+          setAviso(SOLO_CERCA);
+        }
+        setModo("punto");
+        return setPanel(null);
+      }
+      const app = appDelEnlace(de) ?? "Kurviger";
+      // Desde «Mi ubicación» no se sabe de dónde: si ya se sabe dónde se queda, de ahí.
+      const { donde, propuesto } = elPunto.current;
+      const deDondeQuedais = leido.sinPrincipio && donde && !propuesto ? donde : null;
+      const ojos = [
+        leido.sinPrincipio ? (deDondeQuedais ? "Sale de donde quedáis, porque el enlace no dice desde dónde." : "El enlace no dice desde dónde se sale: la ruta empieza en la primera parada.") : "",
+        leido.faltan?.length ? `El enlace no dice dónde está ${leido.faltan.map((n) => `«${n}»`).join(", ")}: la ruta va sin pasar por ahí.` : "",
+      ].filter(Boolean);
+      ponerMarcas(deDondeQuedais ? [deDondeQuedais, ...leido.marcas] : leido.marcas, { nombre: leido.nombre ?? sinNombre(app), sinAutovias: leido.sinAutovias, sinRepetir: leido.sinRepetir, atada: !!deDondeQuedais });
       const guardado = enlaceParaGuardar(de);
-      traido.current = enlaceDeKurviger(guardado);
+      traido.current = enlaceQueSeTrae(guardado);
       setEnlace(guardado);
       setNota(
-        `El enlace de Kurviger trae los sitios por los que pasa y el camino lo calculamos nosotros: mira que va por donde quieres y, si no, arrastra una marca o toca otro sitio. Para llevarla clavada, súbela en GPX.${guardado ? "" : " El enlace es demasiado largo para guardarlo en la salida; la ruta sí se queda."}`,
+        `${ojos.map((o) => `${o} `).join("")}El enlace de ${app} trae los sitios por los que pasa y el camino lo calculamos nosotros: mira que va por donde quieres y, si no, arrastra una marca o toca otro sitio.${app === "Kurviger" ? " Para llevarla clavada, súbela en GPX." : ""}${guardado ? "" : " El enlace es demasiado largo para guardarlo en la salida; la ruta sí se queda."}`,
       );
     } catch {
       if (mio.signal.aborted) return;
@@ -294,28 +336,29 @@ export function MapaDeLaSalida({
   }
 
   // Al pegarlo (o si acaba de llegar) se trae solo. El que ya estaba guardado, con el botón.
-  const traido = useRef<string | null>(null);
-  const kurviger = enlaceDeKurviger(enlace);
+  // Si llega con el trazado (Android comparte a veces el GPX y el enlace), manda el trazado.
+  const traido = useRef<string | null>(rutaInicial && enlaceNuevo ? enlaceQueSeTrae(enlaceNuevo) : null);
+  const seTrae = enlaceQueSeTrae(enlace);
   useEffect(() => {
-    if (!kurviger) {
+    if (!seTrae) {
       traido.current = null;
       return;
     }
-    if (traido.current === kurviger || enlace === (rutaEnlace ?? "")) return;
+    if (traido.current === seTrae || enlace === (rutaEnlace ?? "")) return;
     // Desde ya: si se guardara en este medio segundo, la salida nacería sin la ruta.
     setCargando("enlace");
     porTraer.current = setTimeout(() => {
-      traido.current = kurviger;
-      void traerDeKurviger(kurviger);
+      traido.current = seTrae;
+      void traerElEnlace(seTrae);
     }, 500);
     return () => clearTimeout(porTraer.current);
     // Solo al cambiar el enlace: quitar la ruta no la trae otra vez.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kurviger]);
+  }, [seTrae]);
 
   function alEscribirEnlace(texto: string) {
     // El de antes ya no se quiere, aunque estuviera de camino.
-    if (cargando === "enlace" && enlaceDeKurviger(texto) !== kurviger) parar();
+    if (cargando === "enlace" && enlaceQueSeTrae(texto) !== seTrae) parar();
     setAviso(null);
     setEnlace(texto);
   }
@@ -393,7 +436,7 @@ export function MapaDeLaSalida({
       ) : null}
       <input type="hidden" name="ruta" value={rutaEnTexto} />
       <input type="hidden" name="ruta_nombre" value={ruta ? nombre : ""} />
-      <input type="hidden" name="ruta_enlace" value={(kurviger && (enlaceParaGuardar(kurviger) || (ruta ? "" : kurviger))) ?? enlace.trim()} />
+      <input type="hidden" name="ruta_enlace" value={(seTrae && (enlaceParaGuardar(seTrae) || (ruta ? "" : seTrae))) ?? enlace.trim()} />
       {/* Para que quitarla aquí la quite de verdad: sin esto, venir vacía es «no se ha puesto». */}
       {soloRuta && (rutaInicial || rutaEnlace) ? <input type="hidden" name="habia_ruta" value="1" /> : null}
       {/* El navegador no deja enviar el formulario mientras esto tenga un aviso. */}
@@ -447,7 +490,7 @@ export function MapaDeLaSalida({
               ) : null}
               <p data-testid="estado-dibujo" className="text-muted-foreground">
                 {cargando === "enlace"
-                  ? "Trayendo la ruta de Kurviger…"
+                  ? "Trayendo la ruta…"
                   : fija
                     ? "Para dibujar otra en el mapa, quita antes esta."
                     : marcas.length === 0
@@ -554,23 +597,29 @@ export function MapaDeLaSalida({
               <Campo
                 etiqueta="Enlace a la ruta en otra app"
                 htmlFor="enlace-de-la-ruta"
-                ayuda="El de Kurviger se dibuja solo en el mapa. El de Calimoto, Google Maps, Wikiloc… queda en la salida para abrirlo en su app."
+                ayuda="El de Kurviger y el de Google Maps se dibujan solos en el mapa. Los demás quedan en la salida para abrirlos en su app."
               >
                 {/* Uno largo de Kurviger pasa de las 500 letras que se guardan: si se cortara al pegarlo, perdería puntos. */}
-                <Input id="enlace-de-la-ruta" type="url" inputMode="url" placeholder="https://kurv.gr/…" maxLength={8000} value={enlace} onChange={(e) => alEscribirEnlace(e.target.value)} />
+                <Input id="enlace-de-la-ruta" type="url" inputMode="url" placeholder="https://…" maxLength={8000} value={enlace} onChange={(e) => alEscribirEnlace(e.target.value)} />
               </Campo>
-              {kurviger && !cargando ? (
+              {esDeCalimoto(enlace) && !ruta ? (
+                <p role="status" className="border-l-4 border-primary py-1 pl-3 text-sm">
+                  Calimoto solo deja sacar la ruta con su GPX. Para verla en este mapa: en Calimoto, abre la ruta, toca los tres puntos y «Exportar GPX»; luego elígelo
+                  aquí en «Fichero GPX» o, en Android, compártelo con Jauría. El enlace se queda en la salida igualmente.
+                </p>
+              ) : null}
+              {seTrae && !cargando ? (
                 <Button
                   type="button"
                   variant="outline"
                   className="h-12"
                   onClick={() => {
-                    traido.current = kurviger;
-                    void traerDeKurviger(kurviger);
+                    traido.current = seTrae;
+                    void traerElEnlace(seTrae);
                   }}
                 >
                   <Route />
-                  Traerla de Kurviger
+                  Traerla de {appDelEnlace(seTrae)}
                 </Button>
               ) : null}
             </div>
@@ -634,6 +683,7 @@ export function MapaDeLaSalida({
                     aria-pressed={lugar.trim() === h.nombre && punto?.[0] === h.punto[0] && punto?.[1] === h.punto[1]}
                     onClick={() => {
                       setLugar(h.nombre);
+                      lugarPuesto.current = h.nombre;
                       moverPunto(h.punto, true);
                     }}
                     className="flex min-h-11 max-w-full items-center gap-1.5 rounded-lg border border-tono/15 px-3 text-left text-sm font-semibold hover:bg-tono/5 aria-pressed:border-primary aria-pressed:bg-primary/10"
@@ -656,9 +706,9 @@ export function MapaDeLaSalida({
                 Inicio de ruta
               </Button>
             ) : null}
-            <Button type="button" variant="ghost" size="sm" className="h-11 px-2" aria-expanded={pegar} onClick={() => setPegar((v) => !v)}>
+            <Button type="button" variant="ghost" size="sm" className="h-11 px-2" aria-expanded={!!pegar} onClick={() => setPegar((v) => !v)}>
               <ClipboardPaste />
-              Coordenadas
+              Pegar sitio
             </Button>
             {punto ? (
               <Button type="button" variant="ghost" size="sm" className="h-11 px-2" onClick={() => moverPunto(null)}>
@@ -667,22 +717,6 @@ export function MapaDeLaSalida({
               </Button>
             ) : null}
           </div>
-          {pegar ? (
-            <Campo etiqueta="Pega las coordenadas" htmlFor="coordenadas" ayuda="Como salen al mantener pulsado un sitio en Google Maps: 36.8381, -2.4597">
-              <Input
-                id="coordenadas"
-                inputMode="text"
-                placeholder="36.8381, -2.4597"
-                value={coordenadas}
-                onChange={(e) => {
-                  setCoordenadas(e.target.value);
-                  const leidas = leerCoordenadas(e.target.value);
-                  if (leidas) moverPunto(leidas, true);
-                }}
-                autoFocus
-              />
-            </Campo>
-          ) : null}
           {punto && !ruta ? (
             <Button type="button" variant="outline" className="h-12 font-semibold" onClick={pasarALaRuta}>
               <Route />
@@ -691,6 +725,12 @@ export function MapaDeLaSalida({
           ) : null}
         </div>
       )}
+      {/* Aquí fuera y escondido: si se pasa a «La ruta» mientras se mira el enlace, el sitio llega igual. */}
+      {pegar !== null ? (
+        <div hidden={enRuta || !pegar}>
+          <PegarSitio id="coordenadas" etiqueta="Pega las coordenadas o un enlace" autoFocus punto={punto} alLeer={ponerSitio} alAcercar={acercarA} alMirar={setMirandoSitio} />
+        </div>
+      ) : null}
     </fieldset>
   );
 }
@@ -701,7 +741,7 @@ function BotonDePanel({ abierto, onClick, icono, children }: { abierto: boolean;
       type="button"
       aria-expanded={abierto}
       onClick={onClick}
-      className="flex h-12 items-center justify-center gap-2 rounded-lg border border-tono/20 font-semibold hover:bg-tono/5 aria-expanded:border-primary aria-expanded:bg-primary/10 [&_svg]:size-5 [&_svg]:text-primary"
+      className="flex h-12 items-center justify-center gap-1.5 rounded-lg border border-tono/20 px-1 font-semibold whitespace-nowrap hover:bg-tono/5 aria-expanded:border-primary aria-expanded:bg-primary/10 [&_svg]:size-5 [&_svg]:text-primary"
     >
       {icono}
       {children}

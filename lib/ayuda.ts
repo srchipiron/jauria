@@ -91,7 +91,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo creo una salida rápido?",
     respuesta:
-      "En «Salidas», «Nueva salida». En la misma pantalla pones el nombre, el día y la hora, y el punto de encuentro: debajo salen los sitios donde más soléis quedar, y con un toque se pone el nombre y el punto en el mapa a la vez. La ruta va en ese mismo mapa: arriba eliges qué estás poniendo, «Dónde quedáis» o «La ruta», y la dibujas tocando los sitios por donde pasáis, pegas el enlace de Kurviger, subes un GPX, repites una de antes o dejas que Jauría te proponga una. Las paradas (desayuno, café, repostaje o comida) también van ahí, con su km y dónde: ya no hay un campo aparte para dónde se come o se reposta. El cartel y los datos prácticos (qué cuesta, qué llevar, la vuelta) se añaden luego en «Editar».",
+      "En «Salidas», «Nueva salida». En la misma pantalla pones el nombre, el día y la hora, y el punto de encuentro: debajo salen los sitios donde más soléis quedar, y con un toque se pone el nombre y el punto en el mapa a la vez. Si te han mandado el sitio por WhatsApp, toca «Pegar sitio» y pega el enlace de Google Maps: si trae el punto exacto se marca solo y, si no, el mapa va cerca y lo tocas tú. La ruta va en ese mismo mapa: arriba eliges qué estás poniendo, «Dónde quedáis» o «La ruta», y la dibujas tocando los sitios por donde pasáis, pegas el enlace de Kurviger o de Google Maps, subes un GPX, repites una de antes o dejas que Jauría te proponga una. Las paradas (desayuno, café, repostaje o comida) también van ahí, con su km y dónde: ya no hay un campo aparte para dónde se come o se reposta. El cartel y los datos prácticos (qué cuesta, qué llevar, la vuelta) se añaden luego en «Editar».",
     palabras: "crear nueva salida ruta rapido punto encuentro habitual siempre mapa gpx paradas comida comer repostar desayuno",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
@@ -152,10 +152,10 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
-    pregunta: "¿Cómo paso una ruta de Kurviger (o Calimoto, Wikiloc…) a una salida?",
+    pregunta: "¿Cómo paso una ruta de Kurviger, Google Maps o Calimoto a una salida?",
     respuesta:
-      "Con el enlace de Kurviger: en Kurviger toca «Compartir», copia el enlace y, en el mapa de «Nueva salida», elige «La ruta», toca «Pegar enlace» y pégalo (o, en Android con Jauría instalada, compártelo con Jauría). La ruta se dibuja sola, con los sitios por los que pasa; el camino lo calcula Jauría, así que mira en el mapa que va por donde quieres. Si la quieres clavada, mejor el GPX. En Android, con Jauría instalada: abre la ruta en Kurviger, toca compartir o exportar, elige GPX y, en la lista de apps, Jauría. Se abre «Crear salida con esta ruta» con el trazado y los km; eliges el club o grupo, el día y el sitio, y listo. Si Jauría no sale en la lista, instálala primero (en Chrome, «Instalar aplicación»). En el iPhone o en el ordenador: guarda el GPX y en «Nueva salida», en «La ruta», toca «Fichero GPX» para elegirlo. El punto de encuentro se marca al principio de la ruta; si quedáis en otro sitio, elige «Dónde quedáis» y toca el mapa.",
-    palabras: "enlace link kurv.gr kurviger calimoto wikiloc gpx compartir exportar importar ruta android crear salida trazado",
+      "Con el enlace, si es de Kurviger o de Google Maps: toca «Compartir» allí, copia el enlace y, en el mapa de «Nueva salida», elige «La ruta», toca «Pegar enlace» y pégalo (o, en Android con Jauría instalada, compártelo con Jauría). La ruta se dibuja sola, con los sitios por los que pasa; el camino lo calcula Jauría, así que mira en el mapa que va por donde quieres. Si la quieres clavada, mejor el GPX. Calimoto solo deja sacar la ruta con su GPX: ábrela, toca los tres puntos y «Exportar GPX» (si pegas su enlace, se queda en la salida para abrirlo allí). En Android, con Jauría instalada: abre la ruta en Kurviger o en Calimoto, toca compartir o exportar, elige GPX y, en la lista de apps, Jauría. Se abre «Crear salida con esta ruta» con el trazado y los km; eliges el club o grupo, el día y el sitio, y listo. Si Jauría no sale en la lista, instálala primero (en Chrome, «Instalar aplicación»). En el iPhone o en el ordenador: guarda el GPX y en «Nueva salida», en «La ruta», toca «Fichero GPX» para elegirlo. El punto de encuentro se marca al principio de la ruta; si quedáis en otro sitio, elige «Dónde quedáis» y toca el mapa.",
+    palabras: "enlace link kurv.gr google maps indicaciones kurviger calimoto wikiloc gpx compartir exportar importar ruta android crear salida trazado",
     donde: { texto: "Crear con un GPX", ruta: "/compartir-ruta", fuera: true },
   },
   {
@@ -1044,7 +1044,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿Qué es «Prepara la salida»?",
       "¿Qué es «Antes de salir» y dónde está?",
       "¿Cómo digo quién abre, quién cierra y quién lleva el botiquín en una salida?",
-      "¿Cómo paso una ruta de Kurviger (o Calimoto, Wikiloc…) a una salida?",
+      "¿Cómo paso una ruta de Kurviger, Google Maps o Calimoto a una salida?",
       "¿Cómo se calcula a qué hora pasamos por cada sitio y dónde paramos a comer?",
       "¿Cómo pongo las paradas de siempre sin escribirlas cada vez?",
       "¿Dónde están los botones para compartir una salida?",
