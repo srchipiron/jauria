@@ -150,13 +150,13 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU153 | Sede cerrada o llena al decir «Estoy en la sede», o aforo raro |
 | JAU154 | No quedan tantos de ese material en la sede (están prestados) |
 | JAU155 | Material mal (nombre, cantidad, dónde, foto) o sin encender |
-| JAU156 | Nombre o mote de una persona feo al cambiarlo desde «Mi perfil» (al dar de alta la cuenta no falla: queda «Sin nombre») |
+| JAU156 | Nombre o mote de una persona feo, o que no se ve (migración 182), al cambiarlo desde «Mi perfil» (al dar de alta la cuenta no falla: queda «Sin nombre») |
 | JAU157 | Tiene la verificación en dos pasos activada y la sesión entró solo con la contraseña (`aal1`): cualquier petición se frena hasta escribir el código (migración 158; con Google no, migración 160) |
 | JAU159 | «Guardar para hacerla»: no es una salida abierta con ruta, sin sesión, o ya hay 100 guardadas (migración 164) |
 | JAU160 | «Sí que la hicimos»: no la lleva esa persona, no la canceló la app, han pasado 14 días, o se quiere hacer oficial una recuperada (migración 179) |
 | JAU161 | «Voy» sin cuenta: la salida no lo admite (inscripción, plazas, tipos de moto, pasada o cancelada) o el enlace ya no vale (migración 181) |
 | JAU162 | «Voy» sin cuenta: ya hay 20 en la salida (migración 181) |
-| JAU163 | «Voy» sin cuenta: el nombre no vale (migración 181) |
+| JAU163 | «Voy» sin cuenta: el nombre no vale o no se ve (migraciones 181 y 182) |
 | JAU158 | La pegatina no vale: sin permiso, imagen que no es del club, ya no hay pegatina o motivo de más de 200 letras (migración 161) |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |

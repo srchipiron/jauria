@@ -573,7 +573,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Pueden decir que van a una salida sin tener cuenta?",
     respuesta:
-      "Sí, en las salidas que son solo para los vuestros. Quien lleva a la gente toca «Avisar por WhatsApp» en la salida y manda un enlace: quien lo abre escribe su nombre y toca «Voy», sin contraseña ni nada más. Sale en la salida, en «Sin cuenta», y a quien la creó le llega un aviso. No suma puntos, no ve el mapa ni el chat, no cuenta para abrir la ruta y no se le puede avisar si algo cambia: para eso, que se cree la cuenta desde el mismo enlace y pasa a estar apuntado. No vale en salidas con inscripción, con plazas contadas o solo para ciertas motos, y caben 20 por salida. El nombre se borra una semana después.",
+      "Sí, en las salidas que son solo para los vuestros. Quien lleva a la gente toca «Avisar por WhatsApp» en la salida y manda un enlace: quien lo abre escribe su nombre y toca «Voy», sin contraseña ni nada más. Sale en la salida, en «Sin cuenta», y a quien la creó le llega un aviso. No suma puntos, no ve el mapa ni el chat, no cuenta para abrir la ruta y no se le puede avisar si algo cambia. Puede añadirla a su calendario, que se lo recuerda el día antes con el enlace para volver a mirar; para lo demás, que se cree la cuenta desde el mismo enlace y pasa a estar apuntado. No vale en salidas con inscripción, con plazas contadas o solo para ciertas motos, y caben 20 por salida. El nombre se borra una semana después.",
     palabras: "voy sin cuenta amigo whatsapp enlace apuntarse nombre invitado sin registrarse",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },

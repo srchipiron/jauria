@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.87",
+    fecha: "2026-12-26",
+    titulo: "Que no se le pase a nadie",
+    cambios: [
+      "Quien dice «Voy» sin cuenta puede añadir la salida a su calendario: su móvil se lo recuerda el día antes, con el enlace para mirar si ha cambiado algo.",
+    ],
+    nota: "A quien no tiene cuenta no le puedo avisar yo. Su móvil, sí.",
+  },
+  {
     version: "0.89.86",
     fecha: "2026-12-26",
     titulo: "Repaso a fondo, para el dedo y para la carretera",
@@ -51,17 +60,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Siempre hay uno que no se baja aplicaciones. Ese también viene a rodar.",
   },
-  {
-    version: "0.89.84",
-    fecha: "2026-12-25",
-    titulo: "Abre antes",
-    cambios: [
-      "La app instalada en Android va derecha a tu club al abrirla, sin dar un rodeo antes. Con mala cobertura es donde más se nota.",
-      "Si estás en más de un club o grupo, se abre en el último que miraste, y no siempre en el mismo.",
-      "La portada enseña el texto a la primera, sin ese medio segundo en blanco.",
-    ],
-    nota: "Con los guantes puestos y el grupo esperando, medio segundo se hace largo.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -69,6 +67,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "La app instalada en Android va derecha a tu club al abrirla; si estás en más de uno, al último que miraste.",
       "En «Resumen del año» hay una imagen con vuestras salidas, los km y cuántos habéis rodado, sin nombres; y el 1 de enero la campana te avisa de que ya está el del año que termina.",
       "En «Junta» → «Invitar» eliges a quién: al grupo de WhatsApp entero, con el mensaje ya escrito y la próxima salida; a una persona; o a quien tengas delante, con un código grande.",
       "En una salida con ruta ves en qué kilómetro está cada radar fijo, en qué carretera y si es de tramo, con la lista pública de la DGT. Es para prepararla: con la salida en marcha no aparecen.",

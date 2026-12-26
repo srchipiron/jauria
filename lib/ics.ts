@@ -57,7 +57,7 @@ export function eventoIcs(s: SalidaIcs, club: string, enlace: string, avisos: bo
     `DTSTART:${fechaIcs(inicio)}`,
     `DTEND:${fechaIcs(fin)}`,
     `SUMMARY:${campoIcs(`${s.titulo} · ${club}`)}`,
-    `LOCATION:${campoIcs(s.punto_encuentro)}`,
+    s.punto_encuentro ? `LOCATION:${campoIcs(s.punto_encuentro)}` : null,
     s.encuentro_lat !== null && s.encuentro_lon !== null ? `GEO:${s.encuentro_lat};${s.encuentro_lon}` : null,
     `DESCRIPTION:${campoIcs(notas)}`,
     `URL:${enlace}`,

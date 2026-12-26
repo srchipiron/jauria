@@ -122,6 +122,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.87 (migración 182): un nombre hecho de caracteres que no se ven ya no vale, ni en el perfil ni en «Voy» sin cuenta; y el mes ya no sale partido en el cuadro «Calendario» del inicio (26/12). Prueba 164 y banco de ataques.
 - v0.89.76: del 1 al 14 de enero, «Clasificación» enseña cómo ha quedado el año que termina (el palmarés no lo tiene hasta el 15); y los empates a puntos van en el mismo puesto también en «Tú», el resumen del año y el palmarés (25/12). Pruebas en `e2e/calculos.spec.ts`.
 - 24/12 (sin versión pública): en la página pública de una salida, el botón para hacerla con tu club o grupo ya no se sale en el móvil.
 - 24/12 (sin versión pública): en móviles muy estrechos, la portada y la web de un club ya no se desplazan de lado.
