@@ -4,6 +4,7 @@ import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { crc32, deflateSync } from "node:zlib";
 import { createClient } from "@supabase/supabase-js";
+import { claveDeSitio, dondeRepite } from "../lib/ruta-por-carretera";
 
 // Usuarios y datos de supabase/seed.sql. `socio4` (Toni Herrera) no está apuntado a nada en los datos de ejemplo.
 const CONTRASENA = "Jauria-local-2026";
@@ -632,6 +633,8 @@ test("al crear una salida, las paradas de siempre del club se ponen con un toque
 test("al crear una salida, se repite con un toque una ruta que el club ya hizo", async ({ page }) => {
   await entrar(page, "ruta@demo.test");
   await page.goto("/c/demo/salidas/nueva");
+  await page.getByRole("button", { name: "La ruta", exact: true }).click();
+  await page.getByRole("button", { name: "Una de antes" }).click();
   const antes = page.getByTestId("rutas-de-antes");
   await expect(antes.getByRole("button")).toHaveCount(3);
   await expect(antes.getByRole("button", { name: /Ruta de los pueblos blancos.*90 km/ })).toBeVisible();
@@ -640,6 +643,7 @@ test("al crear una salida, se repite con un toque una ruta que el club ya hizo",
   await expect(antes.getByRole("button", { name: /Ruta de otoño por la costa/ })).toHaveAttribute("aria-pressed", "true");
   // Viaja con el formulario, y el punto de encuentro se propone donde empieza.
   expect(JSON.parse(await page.locator('input[name="ruta"]').inputValue()).length).toBeGreaterThan(1);
+  await page.getByRole("button", { name: "Dónde quedáis" }).click();
   await expect(page.getByTestId("estado-punto")).toContainText("Marcado en");
 });
 
@@ -661,27 +665,47 @@ test("al crear una salida, la ruta se dibuja tocando el mapa y va por las carret
   await entrar(page, "ruta@demo.test");
   await page.goto("/c/demo/salidas/nueva");
   await page.getByRole("button", { name: /Gasolinera de la rotonda/ }).first().click();
-  await page.getByRole("button", { name: "Dibujarla en el mapa" }).click();
+  await page.getByRole("button", { name: "Seguir con la ruta" }).click();
+  // El mismo mapa de antes, no otro.
+  await expect(page.getByRole("application")).toHaveCount(1);
   const dibujo = page.getByRole("application", { name: /dibujar la ruta/ });
   await expect(dibujo.locator(".leaflet-container, .leaflet-pane").first()).toBeAttached();
-  // El punto de encuentro ya es la salida: con un toque más hay ruta.
-  await expect(page.getByTestId("estado-dibujo")).toContainText("Ahora toca el siguiente sitio");
-  await dibujo.scrollIntoViewIfNeeded();
-  const caja = (await dibujo.boundingBox())!;
-  await page.mouse.click(caja.x + caja.width * 0.8, caja.y + caja.height * 0.3);
-  await expect(page.getByTestId("estado-dibujo")).toContainText(/2 pasos · unos [\d,]+ km/);
-  // El texto sale al momento; el camino por carretera se pide 600 ms después (por si se sigue tocando): se espera a él.
-  await expect.poll(() => pedidas).toBeGreaterThan(0);
+  await expect(page.getByTestId("estado-dibujo")).toContainText("Sale de donde quedáis");
+  const tocar = async (x: number, y: number) => {
+    // Al pulsar un botón la pantalla se ha podido mover: se mide el mapa cada vez.
+    await dibujo.scrollIntoViewIfNeeded();
+    const caja = (await dibujo.boundingBox())!;
+    await page.mouse.click(caja.x + caja.width * x, caja.y + caja.height * y);
+  };
+  // El punto de encuentro ya es la salida: con un toque hay ruta, y se guarda sin confirmar nada.
+  await tocar(0.8, 0.3);
+  await expect(page.getByTestId("estado-ruta")).toContainText(/Ruta dibujada en Jauría\s*Unos [\d,]+ km/);
+  await expect(page.getByTestId("estado-dibujo")).toContainText("2 pasos");
+  expect(pedidas).toBeGreaterThan(0);
+  const guardada = async () => JSON.parse((await page.locator('input[name="ruta"]').inputValue()) || "[]") as number[][];
+  expect((await guardada()).length).toBeGreaterThan(2);
   await page.getByRole("button", { name: "Quitar el último" }).click();
   await expect(page.getByTestId("estado-dibujo")).toContainText("Ahora toca el siguiente sitio");
-  // Al pulsar el botón la pantalla se ha podido mover: se vuelve a medir el mapa.
-  await dibujo.scrollIntoViewIfNeeded();
-  const otra = (await dibujo.boundingBox())!;
-  await page.mouse.click(otra.x + otra.width * 0.2, otra.y + otra.height * 0.7);
-  await expect(page.getByTestId("estado-dibujo")).toContainText(/2 pasos · unos [\d,]+ km/);
-  await page.getByRole("button", { name: "Usar esta ruta" }).click();
-  await expect(page.getByTestId("estado-ruta")).toContainText("Ruta dibujada en Jauría");
-  await expect(page.getByRole("button", { name: "Dibujar otra en el mapa" })).toBeVisible();
+  expect(await guardada()).toHaveLength(0);
+  await tocar(0.2, 0.7);
+  // Mientras se busca el camino no se puede enviar: la salida nacería sin la ruta.
+  await expect(page.getByTestId("estado-dibujo")).toContainText("Buscando el camino");
+  expect(await page.locator("form:has(#salida-titulo) input").evaluateAll((v) => v.some((c) => (c as HTMLInputElement).validationMessage.includes("buscando el camino")))).toBe(true);
+  await expect(page.getByTestId("estado-dibujo")).toContainText("2 pasos");
+  // Se mueve dónde quedáis y la ruta va detrás.
+  const antes = (await guardada())[0];
+  await page.getByRole("button", { name: "Dónde quedáis" }).click();
+  await page.getByRole("application").scrollIntoViewIfNeeded();
+  const caja = (await page.getByRole("application").boundingBox())!;
+  await page.mouse.click(caja.x + caja.width * 0.4, caja.y + caja.height * 0.25);
+  await expect.poll(async () => (await guardada())[0]?.join()).not.toBe(antes!.join());
+  const punto = [await page.locator('input[name="encuentro_lat"]').inputValue(), await page.locator('input[name="encuentro_lon"]').inputValue()].map(Number);
+  await expect.poll(async () => (await guardada())[0]).toEqual(punto);
+  // Quitar la ruta no quita dónde quedáis.
+  await page.getByRole("button", { name: "La ruta", exact: true }).click();
+  await page.getByRole("button", { name: "Quitar", exact: true }).click();
+  await expect(page.getByTestId("estado-ruta")).toHaveCount(0);
+  expect(Number(await page.locator('input[name="encuentro_lat"]').inputValue())).toBe(punto[0]);
 });
 
 /** El servidor de rutas sin autovías, contestado por la prueba: une los pasos con líneas que hacen curvas. */
@@ -707,18 +731,23 @@ async function rutasDeMentira(page: Page) {
     expect(peticion.costing_options.motorcycle.use_highways).toBe(0);
     const pasos: number[][] = peticion.locations.map((l: { lat: number; lon: number }) => [l.lon, l.lat]);
     pedidas.push(pasos);
-    const puntos: number[][] = [];
-    for (let i = 1; i < pasos.length; i++)
-      for (let t = 0; t < 200; t++) {
-        const [a, b] = [pasos[i - 1]!, pasos[i]!];
+    // Si se le pide esquivar sitios, va por otro lado (más al sur).
+    const otra = peticion.exclude_locations ? 0.08 : 0;
+    // De ida y de vuelta por los mismos puntos, como el servidor de verdad: se cuenta siempre desde el mismo extremo.
+    const tramo = (de: number[], hasta: number[]) => {
+      const alReves = de[0]! > hasta[0]!;
+      const [a, b] = alReves ? [hasta, de] : [de, hasta];
+      const puntos = Array.from({ length: 201 }, (_, t) => {
         const f = t / 200;
-        puntos.push([a[0]! + (b[0]! - a[0]!) * f + Math.sin(t / 2) * 0.0015, a[1]! + (b[1]! - a[1]!) * f]);
-      }
-    puntos.push(pasos[pasos.length - 1]!);
+        return [a[0]! + (b[0]! - a[0]!) * f + (t % 200 ? Math.sin(t / 2) * 0.0015 : 0), a[1]! + (b[1]! - a[1]!) * f - Math.sin(Math.PI * f) * otra];
+      });
+      return alReves ? puntos.reverse() : puntos;
+    };
+    const legs = pasos.slice(1).map((hasta, i) => ({ shape: comprimir(tramo(pasos[i]!, hasta)), summary: { length: 100 / (pasos.length - 1) } }));
     await ruta.fulfill({
       contentType: "application/json",
       headers: { "access-control-allow-origin": "*" },
-      body: JSON.stringify({ trip: { status: 0, legs: [{ shape: comprimir(puntos) }], summary: { length: 100, has_highway: false } } }),
+      body: JSON.stringify({ trip: { status: 0, legs, summary: { length: 100, has_highway: false } } }),
     });
   });
   return pedidas;
@@ -729,11 +758,12 @@ test("sin saber por dónde, Jauría propone una vuelta de los km que pidas y se 
   await entrar(page, "ruta@demo.test");
   await page.goto("/c/demo/salidas/nueva");
   await page.getByRole("button", { name: /Gasolinera de la rotonda/ }).first().click();
-  await page.getByRole("button", { name: "Dibujarla en el mapa" }).click();
+  await page.getByRole("button", { name: "La ruta", exact: true }).click();
+  await page.getByRole("button", { name: "Proponme una", exact: true }).click();
   await page.getByRole("button", { name: "Norte" }).click();
   await page.getByRole("button", { name: "Proponme una vuelta" }).click();
   await expect(page.getByTestId("vuelta-propuesta")).toContainText(/^Por .+ y .+\. Si algo no te cuadra/, { timeout: 25_000 });
-  await expect(page.getByTestId("estado-dibujo")).toContainText(/[4-7] pasos · unos [\d.,]+ km · .*curvas/, { timeout: 10_000 });
+  await expect(page.getByTestId("estado-dibujo")).toContainText(/[4-7] pasos · .*curvas/, { timeout: 10_000 });
   await expect(page.getByRole("checkbox", { name: "Sin autovías" })).toBeChecked();
   // Sale de donde quedan y vuelve allí, y hacia el norte.
   const ultima = pedidas[pedidas.length - 1]!;
@@ -741,7 +771,6 @@ test("sin saber por dónde, Jauría propone una vuelta de los km que pidas y se 
   expect(Math.max(...ultima.map((p) => p[1]!))).toBeGreaterThan(ultima[0]![1]! + 0.1);
   // Cabe a lo ancho y la ruta se queda en la salida.
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  await page.getByRole("button", { name: "Usar esta ruta" }).click();
   await expect(page.getByTestId("estado-ruta")).toContainText("Ruta dibujada en Jauría");
 });
 
@@ -980,6 +1009,109 @@ test("el jefe de ruta pone la comida en el km 50 de la ruta y ve a qué hora lle
   }
 });
 
+test("un enlace de Kurviger se dibuja solo: al crear con una ruta y en una salida nueva, sin volver por la misma carretera", async ({ page }) => {
+  await rutasDeMentira(page);
+  const esquivando: number[] = [];
+  page.on("request", (r) => {
+    if (r.url().startsWith("https://valhalla1.")) esquivando.push((JSON.parse(new URL(r.url()).searchParams.get("json")!).exclude_locations ?? []).length);
+  });
+  // El largo, al que lleva el corto (kurv.gr): así la prueba no depende de Kurviger.
+  const ENLACE =
+    "https://kurviger.com/es/plan?point=36.99696%2C-3.06954&point=36.93027%2C-3.34419&shaping.1=true&point=36.99696%2C-3.06954&weighting=curvaturefastest" +
+    `&additional_weighting=avoid_edges&avoid_motorways=true&document_title=V%C3%A1lor%20en%20redondo${"&details=street_name".repeat(20)}`;
+  // Sin cuenta no se pregunta a nadie; y de fuera de Kurviger, tampoco con ella.
+  expect((await page.request.get(`/api/kurviger?enlace=${encodeURIComponent(ENLACE)}`)).status()).toBe(401);
+  await entrar(page, "ruta@demo.test");
+  expect((await page.request.get(`/api/kurviger?enlace=${encodeURIComponent("https://kurviger.com.otro.test/plan?point=1,2&point=3,4")}`)).status()).toBe(422);
+
+  // Lo que manda Android al compartir un enlace: llega entero, aunque sea largo.
+  const recibido = await page.request.post("/compartir-ruta/recibir", { multipart: { texto: `Mira mi ruta: ${ENLACE}` } });
+  expect(await recibido.text()).toContain("document_title=V%C3%A1lor%20en%20redondo");
+
+  await page.goto("/compartir-ruta");
+  await page.getByRole("button", { name: "Pegar enlace" }).click();
+  const campo = page.getByLabel("Enlace a la ruta en otra app");
+  await campo.fill(ENLACE);
+  await expect(page.getByTestId("estado-dibujo")).toContainText("Trayendo la ruta de Kurviger");
+  await expect(page.getByLabel("Nombre de la salida")).toHaveValue("Válor en redondo", { timeout: 15_000 });
+  // Dos peticiones: la ruta entera y la vuelta, esquivando la ida.
+  expect(esquivando[0]).toBe(0);
+  expect(esquivando[1]).toBeGreaterThan(5);
+  expect(esquivando).toHaveLength(2);
+  await expect(page.getByTestId("estado-ruta")).toContainText(/Válor en redondo\s*Unos \d+/);
+  await expect(page.getByTestId("estado-dibujo")).toContainText("3 pasos");
+  // Se guarda recortado (caben 500 letras), y se corrige en el mismo mapa.
+  expect((await campo.inputValue()).length).toBeLessThanOrEqual(500);
+  await expect(page.getByRole("checkbox", { name: "Volver por otra carretera, si la hay" })).toBeChecked();
+  // Al ser una vuelta, el sitio que se toca se mete por el medio: sigue acabando donde empieza. Y se deshace ese.
+  const mapa = page.getByRole("application");
+  await mapa.scrollIntoViewIfNeeded();
+  const caja = (await mapa.boundingBox())!;
+  await page.mouse.click(caja.x + caja.width * 0.4, caja.y + caja.height * 0.75);
+  await expect(page.getByTestId("estado-dibujo")).toContainText("4 pasos");
+  const extremos = async () => {
+    const r = JSON.parse(await page.locator('input[name="ruta"]').inputValue()) as number[][];
+    return [r[0], r[r.length - 1]];
+  };
+  const [empieza, acaba] = await extremos();
+  expect(acaba).toEqual(empieza);
+  await page.getByRole("button", { name: "Quitar el último" }).click();
+  await expect(page.getByTestId("estado-dibujo")).toContainText("3 pasos");
+  expect((await extremos())[1]).toEqual(empieza);
+  await page.getByRole("button", { name: "Quitar el último" }).click();
+  await expect(page.getByTestId("estado-dibujo")).toContainText("2 pasos");
+  await expect(page.getByTestId("estado-ruta")).toContainText("Válor en redondo");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+  // En «Nueva salida»: si mientras llega se pone un GPX, manda el GPX.
+  await page.route("**/api/kurviger?**", async (ruta) => {
+    await new Promise((listo) => setTimeout(listo, 1500));
+    await ruta.continue().catch(() => {});
+  });
+  await page.goto("/c/demo/salidas/nueva");
+  await page.getByRole("button", { name: "La ruta", exact: true }).click();
+  await page.getByRole("button", { name: "Pegar enlace" }).click();
+  await campo.fill(ENLACE);
+  await expect(page.getByTestId("estado-dibujo")).toContainText("Trayendo la ruta de Kurviger");
+  await page.getByLabel("Fichero GPX de la ruta").setInputFiles({
+    name: "la-del-fichero.gpx",
+    mimeType: "application/gpx+xml",
+    buffer: Buffer.from('<gpx><trk><trkseg><trkpt lat="36.7" lon="-2.1"/><trkpt lat="36.8" lon="-2.0"/></trkseg></trk></gpx>'),
+  });
+  await expect(page.getByTestId("estado-ruta")).toContainText("la del fichero");
+  await page.waitForTimeout(2500);
+  await expect(page.getByTestId("estado-ruta")).toContainText("la del fichero");
+  // El enlace era de la otra: no se queda. Y otro GPX se lleva el punto que propuso el primero.
+  await expect(page.locator('input[name="ruta_enlace"]')).toHaveValue("");
+  await expect(page.locator('input[name="encuentro_lat"]')).toHaveValue("36.7");
+  await page.getByLabel("Fichero GPX de la ruta").setInputFiles({
+    name: "la-buena.gpx",
+    mimeType: "application/gpx+xml",
+    buffer: Buffer.from('<gpx><trk><trkseg><trkpt lat="37.2" lon="-2.1"/><trkpt lat="37.3" lon="-2.0"/></trkseg></trk></gpx>'),
+  });
+  await expect(page.locator('input[name="encuentro_lat"]')).toHaveValue("37.2");
+
+  // El punto que se marca mientras llega la ruta no se pisa; y una nueva sustituye a la que había.
+  await page.getByRole("button", { name: "Pegar enlace" }).click();
+  await campo.fill(ENLACE);
+  await expect(page.getByTestId("estado-dibujo")).toContainText(/Trayendo|quita antes/);
+  await page.getByRole("button", { name: "Dónde quedáis" }).click();
+  await page.getByRole("button", { name: /Gasolinera de la rotonda/ }).first().click();
+  const marcado = await page.locator('input[name="encuentro_lat"]').inputValue();
+  await expect(page.getByTestId("estado-ruta")).toContainText("Válor en redondo", { timeout: 15_000 });
+  await expect(page.locator('input[name="encuentro_lat"]')).toHaveValue(marcado);
+});
+
+test("las carreteras repetidas se ven aunque el trazado lleve un punto cada pocos metros", () => {
+  // En un puerto van cada 20 m: redondeando cada trocito, sumaban cero y la vuelta se hacía por la misma.
+  const ida = Array.from({ length: 1200 }, (_, i): [number, number] => [37 + i * 0.0002, -3 + Math.sin(i / 9) * 0.0003]);
+  const vuelta = [...ida].reverse();
+  const otra = ida.map(([lat, lon]): [number, number] => [lat, lon + 0.05]);
+  const sitios = dondeRepite(vuelta, new Set(ida.map(claveDeSitio)));
+  expect(sitios.length).toBeGreaterThan(3);
+  expect(dondeRepite(otra, new Set(ida.map(claveDeSitio)))).toHaveLength(0);
+});
+
 test("una ruta compartida desde otra app (Kurviger) crea la salida con su trazado", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -1005,9 +1137,8 @@ test("una ruta compartida desde otra app (Kurviger) crea la salida con su trazad
   await entrar(page, "ruta@demo.test");
   await page.goto("/compartir-ruta");
   // Sin nada compartido, se explica y se puede elegir el GPX a mano.
-  await page.getByText("Elegir un fichero GPX").locator("input").setInputFiles({ name: "curvas.gpx", mimeType: "application/gpx+xml", buffer: Buffer.from(GPX) });
-  await expect(page.getByText("Curvas de los Filabres", { exact: true })).toBeVisible();
-  await expect(page.getByText(/unos \d+ km/)).toBeVisible();
+  await page.getByLabel("Fichero GPX de la ruta").setInputFiles({ name: "curvas.gpx", mimeType: "application/gpx+xml", buffer: Buffer.from(GPX) });
+  await expect(page.getByTestId("estado-ruta")).toContainText(/Curvas de los Filabres\s*Unos \d+/);
   await expect(page.getByLabel("Nombre de la salida")).toHaveValue("Curvas de los Filabres");
   // Con un solo club donde crear salidas no se pregunta; con varios, se elige.
   const enViento = page.getByRole("radio", { name: /Motoclub Viento Sur/ });
@@ -1046,11 +1177,14 @@ test("el jefe de ruta sube la ruta en GPX y se ve en el mapa con sus enlaces", a
 
   // Importa el GPX: se lee en el propio móvil y propone quedar donde empieza la ruta.
   await irAEditar();
+  await page.getByRole("button", { name: "La ruta", exact: true }).click();
   await page.getByLabel("Fichero GPX de la ruta").setInputFiles({ name: "ruta-de-prueba.gpx", mimeType: "application/gpx+xml", buffer: Buffer.from(GPX) });
-  await expect(page.getByTestId("estado-ruta")).toContainText("ruta-de-prueba.gpx");
+  await expect(page.getByTestId("estado-ruta")).toContainText("Prueba");
   await expect(page.getByTestId("estado-ruta")).toContainText("km");
+  await page.getByRole("button", { name: "Pegar enlace" }).click();
+  await page.getByLabel("Enlace a la ruta en otra app").fill("https://rutas.test/vuelta-al-cabo");
+  await page.getByRole("button", { name: "Dónde quedáis" }).click();
   await expect(page.getByTestId("estado-punto")).toContainText("Marcado en 36.7, -2.1");
-  await page.getByLabel("Enlace a la ruta en otra app (opcional)").fill("https://rutas.test/vuelta-al-cabo");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
 
   // En la salida: mapa, enlaces para llegar, descarga del GPX y enlace a la otra app.
@@ -1070,9 +1204,11 @@ test("el jefe de ruta sube la ruta en GPX y se ve en el mapa con sus enlaces", a
 
   // Se deja como estaba, para poder repetir la prueba.
   await irAEditar();
-  await page.getByRole("button", { name: "Quitar", exact: true }).click();
   await page.getByRole("button", { name: "Quitar punto" }).click();
-  await page.getByLabel("Enlace a la ruta en otra app (opcional)").fill("");
+  await page.getByRole("button", { name: "La ruta", exact: true }).click();
+  await page.getByRole("button", { name: "Quitar", exact: true }).click();
+  await page.getByRole("button", { name: "Pegar enlace" }).click();
+  await page.getByLabel("Enlace a la ruta en otra app").fill("");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Vuelta al cabo con paella" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "La ruta y cómo llegar" })).toHaveCount(0);
@@ -3557,17 +3693,11 @@ test("prepara la salida paso a paso: el punto, la ruta desde un GPX, saltar lo q
     await preparar.getByRole("button", { name: "Guardar el punto" }).click();
     await expect(preparar.getByText("1 de 6 hechos", { exact: false })).toBeVisible();
 
-    // 2. La ruta, con su propio paso a paso: cómo la tienes → el fichero → mírala y guárdala.
-    await expect(preparar.getByText("Paso 1 de 3")).toBeVisible();
-    await expect(preparar.getByRole("button", { name: "Guardar la ruta" })).toBeHidden();
-    await preparar.getByText("Tengo el fichero GPX").click();
-    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
-    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
-    await expect(preparar.getByRole("alert").filter({ hasText: "Elige el fichero GPX para seguir." })).toBeVisible();
+    // 2. La ruta, en su mapa: sin ponerla no se guarda.
+    await preparar.getByRole("button", { name: "Guardar la ruta" }).click();
+    await expect(preparar.getByText("Pon la ruta en el mapa, o pega su enlace.")).toBeVisible();
     await preparar.getByLabel("Fichero GPX de la ruta").setInputFiles({ name: "prepararla.gpx", mimeType: "application/gpx+xml", buffer: Buffer.from(GPX) });
-    await expect(page.getByTestId("ruta-preparar")).toContainText("Curvas de prepararla");
-    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
-    await expect(preparar.getByRole("heading", { name: "Mírala y guárdala" })).toBeVisible();
+    await expect(page.getByTestId("estado-ruta")).toContainText("Curvas de prepararla");
     await preparar.getByRole("button", { name: "Guardar la ruta" }).click();
     await expect(preparar.getByText("2 de 6 hechos", { exact: false })).toBeVisible();
     const { data } = await servicio.from("salidas").select("encuentro_lat, encuentro_lon, ruta_nombre, titulo").eq("id", id).single();
@@ -3618,26 +3748,22 @@ test("en «Prepara la salida», la ruta también se puede dibujar en el mapa", a
   const id = /salidas\/([0-9a-f-]{36})/.exec(page.url())![1]!;
   const preparar = page.getByRole("region", { name: "Prepara la salida" });
   try {
-    await preparar.getByText("La dibujo en el mapa").click();
-    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
     const dibujo = page.getByRole("application", { name: /dibujar la ruta/ });
-    await dibujo.scrollIntoViewIfNeeded();
-    await expect(page.getByTestId("estado-dibujo")).toContainText("Ahora toca el siguiente sitio");
-    // Sin dibujarla no se sigue.
-    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
-    await expect(preparar.getByRole("alert").filter({ hasText: "Dibuja la ruta" })).toBeVisible();
+    await expect(page.getByTestId("estado-dibujo")).toContainText("Sale de donde quedáis");
     await dibujo.scrollIntoViewIfNeeded();
     const caja = (await dibujo.boundingBox())!;
     await page.mouse.click(caja.x + caja.width * 0.3, caja.y + caja.height * 0.75);
     await expect(page.getByTestId("estado-dibujo")).toContainText(/2 pasos/);
-    await page.getByRole("button", { name: "Usar esta ruta" }).click();
-    await expect(page.getByTestId("ruta-preparar")).toContainText("Ruta dibujada");
-    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
     await preparar.getByRole("button", { name: "Guardar la ruta" }).click();
     await expect(preparar.getByText("2 de 6 hechos", { exact: false })).toBeVisible();
     const { data } = await servicio.from("salidas").select("ruta_nombre, ruta").eq("id", id).single();
     expect(data?.ruta_nombre).toBe("Ruta dibujada en Jauría");
     expect(JSON.stringify(data?.ruta).length).toBeGreaterThan(20);
+    // Y si se quita ahí mismo, se quita de verdad.
+    await preparar.getByRole("button", { name: /ruta/i }).first().click();
+    await preparar.getByRole("button", { name: "Quitar", exact: true }).click();
+    await preparar.getByRole("button", { name: "Guardar la ruta" }).click();
+    await expect.poll(async () => (await servicio.from("salidas").select("ruta").eq("id", id).single()).data?.ruta).toBeNull();
   } finally {
     await servicio.from("salidas").delete().eq("id", id);
   }

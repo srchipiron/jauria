@@ -105,7 +105,7 @@ export function FormularioNuevaSalida({
               rutaNombre={base?.rutaNombre ?? null}
               rutaEnlace={base?.rutaEnlace ?? null}
               inicio={inicio}
-              trasElPunto={<EnviarYa boton="Crearla así" texto="Con esto ya vale. La ruta, las paradas y lo demás puedes ponerlo aquí debajo o más tarde, en «Editar»." className="@[52rem]:hidden" />}
+              trasElMapa={<EnviarYa boton="Crearla así" texto="Con esto ya vale. Las paradas y lo demás puedes ponerlo aquí debajo o más tarde, en «Editar»." className="@[52rem]:hidden" />}
               paradas={{ inicial: base?.paradas ?? [], salidaIso: null, vuelta: null, deSiempre: paradas }}
             />
           </div>

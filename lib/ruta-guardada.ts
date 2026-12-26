@@ -29,13 +29,13 @@ export function rutaGuardada(): RutaGuardada | null {
 }
 
 /** Lo que va tras `#` en el enlace: al ir ahí, no llega al servidor ni a sus registros. */
-export function marcasEnTexto(marcas: Punto[], sinAutovias: boolean) {
-  return `por=${marcas.map((p) => p.map((n) => n.toFixed(4)).join(",")).join(";")}${sinAutovias ? "&sin=autovias" : ""}`;
+export function marcasEnTexto(marcas: Punto[], sinAutovias: boolean, sinRepetir = false) {
+  return `por=${marcas.map((p) => p.map((n) => n.toFixed(4)).join(",")).join(";")}${sinAutovias ? "&sin=autovias" : ""}${sinRepetir ? "&vuelta=otra" : ""}`;
 }
 
-export function marcasDeTexto(texto: string): { marcas: Punto[]; sinAutovias: boolean } | null {
+export function marcasDeTexto(texto: string): { marcas: Punto[]; sinAutovias: boolean; sinRepetir: boolean } | null {
   const datos = new URLSearchParams(texto.replace(/^#/, ""));
   const marcas = (datos.get("por") ?? "").split(";").map((p) => p.split(",").map(Number) as Punto);
   const valen = marcas.length > 1 && marcas.length <= MAXIMO_DE_MARCAS && marcas.every((p) => p.length === 2 && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180);
-  return valen ? { marcas, sinAutovias: datos.get("sin") === "autovias" } : null;
+  return valen ? { marcas, sinAutovias: datos.get("sin") === "autovias", sinRepetir: datos.get("vuelta") === "otra" } : null;
 }

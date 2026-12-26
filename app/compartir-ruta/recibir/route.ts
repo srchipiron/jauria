@@ -21,8 +21,9 @@ export async function POST(peticion: Request) {
   const fichero = datos.getAll("gpx").find((f): f is File => typeof f === "object" && f !== null && "text" in f);
 
   if (!fichero) {
-    // Algunas apps comparten un enlace en vez del fichero: se guarda como «enlace a la ruta».
-    return abrir(enlace ? { enlace: enlace.slice(0, 500), nombre: titulo.slice(0, 120) || null } : { error: "No ha llegado ningún fichero GPX." });
+    // Algunas apps comparten un enlace en vez del fichero: el de Kurviger se dibuja (components/mapa-de-la-salida.tsx) y los
+    // demás se guardan como «enlace a la ruta».
+    return abrir(enlace ? { enlace: enlace.slice(0, 8000), nombre: titulo.slice(0, 120) || null } : { error: "No ha llegado ningún fichero GPX." });
   }
   if (fichero.size > TOPE) return abrir({ error: "El fichero es demasiado grande para ser una ruta (más de 8 MB)." });
   const xml = await fichero.text();

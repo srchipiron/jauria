@@ -580,6 +580,7 @@ function leerSalida(datos: FormData) {
     if (!ruta) return { error: "La ruta no se ha leído bien. Vuelve a importar el GPX." };
   }
   if (enlace && !/^https:\/\/\S+$/.test(enlace)) return { error: "El enlace a la ruta tiene que empezar por https://" };
+  if (enlace.length > 500) return { error: "Ese enlace es demasiado largo. En la app de rutas, toca «Compartir» y copia el corto." };
   // Las paradas (desayuno, café, repostaje, comida): llegan en JSON; lo que no tenga forma se queda fuera y la base de
   // datos lo vuelve a comprobar (JAU116).
   let paradas: Parada[] = [];
@@ -612,27 +613,9 @@ export async function crearSalida(slug: string, _previo: EstadoAccion, datos: Fo
   if ("error" in leido) return { error: leido.error };
   if (new Date(leido.campos.fecha) < new Date()) return { error: "Esa fecha ya ha pasado. Revisa el día y el año." };
 
-  // Con una ruta compartida desde otra app (Kurviger…): el trazado, su nombre y, de punto de encuentro en el mapa, el
-  // comienzo de la ruta (se puede mover al editar).
-  let conRuta = {};
-  if (datos.has("ruta_compartida")) {
-    let ruta: Punto[] | null = null;
-    try {
-      ruta = leerRuta(JSON.parse(texto(datos, "ruta_compartida")));
-    } catch {
-      ruta = null;
-    }
-    const enlace = texto(datos, "ruta_enlace");
-    if (!ruta && !enlace) return { error: "La ruta no se ha leído bien. Vuelve a compartirla." };
-    conRuta = {
-      ...(ruta ? { ruta, ruta_nombre: textoONada(datos, "ruta_nombre"), encuentro_lat: ruta[0]![0], encuentro_lon: ruta[0]![1] } : {}),
-      ...(/^https:\/\/\S+$/.test(enlace) ? { ruta_enlace: enlace.slice(0, 500) } : {}),
-    };
-  }
-
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };
-  const { data, error } = await supabase.from("salidas").insert({ club_id: clubId, ...leido.campos, ...conRuta }).select("id").single();
+  const { data, error } = await supabase.from("salidas").insert({ club_id: clubId, ...leido.campos }).select("id").single();
   if (error) return { error: mensajeDeError(error) };
   // Correo a la gente del club (solo si es oficial; lo decide el aviso).
   const sitio = await direccionDelSitio();
@@ -722,12 +705,15 @@ export async function guardarMapaDeSalida(slug: string, id: string, _previo: Est
     }
     const enlace = texto(datos, "ruta_enlace");
     if (enlace && !/^https:\/\/\S+$/.test(enlace)) return { error: "El enlace a la ruta tiene que empezar por https://" };
-    if (!ruta && !enlace) return { error: "Elige el GPX o pega el enlace de la ruta." };
-    if (ruta) {
+    if (enlace.length > 500) return { error: "Ese enlace es demasiado largo. En la app de rutas, toca «Compartir» y copia el corto." };
+    // Si ya la había, venir vacía es que la han quitado.
+    const habia = datos.has("habia_ruta");
+    if (!ruta && !enlace && !habia) return { error: "Pon la ruta en el mapa, o pega su enlace." };
+    if (ruta || habia) {
       cambios.ruta = ruta;
-      cambios.ruta_nombre = textoONada(datos, "ruta_nombre");
+      cambios.ruta_nombre = ruta ? textoONada(datos, "ruta_nombre") : null;
     }
-    if (enlace) cambios.ruta_enlace = enlace.slice(0, 500);
+    if (enlace || habia) cambios.ruta_enlace = enlace || null;
   }
   if (!Object.keys(cambios).length) return { error: "No hay nada que guardar." };
   const supabase = await crearCliente();

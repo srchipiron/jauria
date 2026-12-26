@@ -12,7 +12,7 @@ import { curvasDe } from "@/lib/curvas";
 import { aGpx, aligerar, kilometros, navegarLaRuta, type Punto } from "@/lib/gpx";
 import { guardarRuta, marcasDeTexto, marcasEnTexto } from "@/lib/ruta-guardada";
 
-type Como = { marcas: Punto[]; sinAutovias: boolean };
+type Como = { marcas: Punto[]; sinAutovias: boolean; sinRepetir: boolean };
 
 /** La ruta de `/rutas/cerca-de-ti`: de dónde sales → la propuesta en el mapa → llevársela. */
 export function RutaCercaDeTi({ grupos, sitio }: { grupos: { slug: string; nombre: string }[]; sitio: string }) {
@@ -65,7 +65,7 @@ export function RutaCercaDeTi({ grupos, sitio }: { grupos: { slug: string; nombr
       km,
       curvas: curvasDe(hecha.ruta),
       nombre: `Ruta de ${km} km${salida?.nombre ? ` desde ${salida.nombre}` : ""}`,
-      enlace: `${sitio}/rutas/cerca-de-ti#${marcasEnTexto(hecha.como.marcas, hecha.como.sinAutovias)}`,
+      enlace: `${sitio}/rutas/cerca-de-ti#${marcasEnTexto(hecha.como.marcas, hecha.como.sinAutovias, hecha.como.sinRepetir)}`,
       maps: navegarLaRuta(hecha.ruta),
     };
   }, [hecha, salida, sitio]);
@@ -166,7 +166,7 @@ export function RutaCercaDeTi({ grupos, sitio }: { grupos: { slug: string; nombr
       {empezada && salida && !salida.nombre ? <p className="text-lg font-bold">Esta es la ruta. Cámbiala si quieres, o toca «Usar esta ruta» para llevártela.</p> : null}
       {salida ? (
         <DibujarRuta
-          key={`${salida.punto.join()}|${empezada ? marcasEnTexto(empezada.marcas, empezada.sinAutovias) : ""}`}
+          key={`${salida.punto.join()}|${empezada ? marcasEnTexto(empezada.marcas, empezada.sinAutovias, empezada.sinRepetir) : ""}`}
           desde={salida.punto}
           empezada={empezada}
           alTerminar={(ruta, como) => setHecha({ ruta, como })}

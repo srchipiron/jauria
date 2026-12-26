@@ -1,16 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Check, FileUp, LocateFixed, PenLine, Route } from "lucide-react";
-import { Asistente, CLASE_FORMULARIO_ASISTENTE, type PasoDeAsistente } from "@/components/asistente";
+import { Check, LocateFixed, Route } from "lucide-react";
 import { Formulario } from "@/components/formulario";
-import { DibujarRuta } from "@/components/dibujar-ruta";
 import { Mapa } from "@/components/mapa";
-import { Button } from "@/components/ui/button";
+import { MapaDeLaSalida } from "@/components/mapa-de-la-salida";
 import { Campo, Input } from "@/components/ui/input";
 import { abrirSalida, guardarMapaDeSalida } from "@/lib/acciones";
-import { aligerar, kilometros, leerCoordenadas, nombreDeGpx, puntosDeGpx, type Punto } from "@/lib/gpx";
+import { leerCoordenadas, type Punto } from "@/lib/gpx";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -325,172 +323,11 @@ function PasoDelPunto({ slug, salidaId, inicio, punto: inicial, ruta }: Props) {
   );
 }
 
-type ComoLaTienes = "gpx" | "dibujar" | "enlace";
-
-/** La ruta, paso a paso: cómo la tienes → súbela o pega el enlace → mírala y guárdala. */
-function PasoDeLaRuta({ slug, salidaId, punto, inicio, ruta: rutaInicial, rutaNombre, rutaEnlace }: Props) {
-  const [como, setComo] = useState<ComoLaTienes>(rutaEnlace && !rutaInicial ? "enlace" : "gpx");
-  const [ruta, setRuta] = useState<Punto[] | null>(rutaInicial);
-  const [nombre, setNombre] = useState(rutaNombre ?? "");
-  const [enlace, setEnlace] = useState(rutaEnlace ?? "");
-  const [aviso, setAviso] = useState<string | null>(null);
-  const [paso, setPaso] = useState(0);
-  // La ruta dibujada aparte de la del GPX: al cambiar de opción no se mezclan.
-  const [dibujada, setDibujada] = useState<Punto[] | null>(null);
-  const [redibujar, setRedibujar] = useState(false);
-  const fichero = useRef<HTMLInputElement>(null);
-
-  async function alElegirFichero(evento: ChangeEvent<HTMLInputElement>) {
-    const elegido = evento.target.files?.[0];
-    if (!elegido) return;
-    setAviso(null);
-    if (elegido.size > 20 * 1024 * 1024) return setAviso("Ese fichero es demasiado grande (más de 20 MB).");
-    const xml = await elegido.text();
-    const puntos = puntosDeGpx(xml);
-    if (puntos.length < 2) return setAviso("No hemos encontrado una ruta en ese fichero. Tiene que ser un GPX con una pista o una ruta.");
-    setRuta(aligerar(puntos));
-    setNombre((nombreDeGpx(xml) ?? elegido.name.replace(/\.gpx$/i, "").replace(/[_-]+/g, " ").trim()).slice(0, 120));
-  }
-
-  const rutaQueVa = como === "gpx" ? ruta : como === "dibujar" ? dibujada : null;
-  const nombreQueVa = como === "dibujar" ? "Ruta dibujada en Jauría" : nombre;
-  const opciones = [
-    { v: "gpx", texto: "Tengo el fichero GPX", ayuda: "Lo exportan Kurviger, Calimoto, Wikiloc, Google My Maps o tu GPS." },
-    { v: "dibujar", texto: "La dibujo en el mapa", ayuda: "Tocas los sitios por donde pasáis y la línea va sola por las carreteras." },
-    { v: "enlace", texto: "Tengo un enlace", ayuda: "La ruta en Google Maps, Calimoto, Kurviger… Se abre desde la salida, pero no se dibuja en el mapa." },
-  ] as const;
-
-  const pasos: PasoDeAsistente[] = [
-    {
-      id: "como",
-      titulo: "¿Cómo la tienes?",
-      explicacion: "Si aún no la tienes, toca «Me lo salto» y vuelve cuando la tengas.",
-      contenido: (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="sr-only">Cómo tienes la ruta</legend>
-          {opciones.map((o) => (
-            <label key={o.v} className="flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border border-input px-3 py-3 has-checked:border-primary has-checked:bg-primary/10">
-              <input type="radio" name="como_la_tienes" value={o.v} checked={como === o.v} onChange={() => setComo(o.v)} className="mt-0.5 size-5 shrink-0 accent-(--primary)" />
-              <span>
-                <span className="block font-semibold">{o.texto}</span>
-                <span className="text-sm text-muted-foreground">{o.ayuda}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-      ),
-    },
-    {
-      id: "subir",
-      titulo: como === "gpx" ? "Elige el fichero" : como === "dibujar" ? "Dibújala" : "Pega el enlace",
-      explicacion:
-        como === "gpx"
-          ? "Busca el GPX en el móvil o en el ordenador (suele estar en «Descargas»). Se lee aquí mismo y no se sube nada más."
-          : como === "dibujar"
-            ? "Empieza en el punto de encuentro, si ya está puesto. Cuando esté, toca «Usar esta ruta»."
-            : "En la app de rutas, toca «Compartir» y «Copiar enlace», y pégalo aquí.",
-      contenido: (
-        <div className="flex flex-col gap-3">
-          <div hidden={como !== "gpx"} className="flex flex-col gap-2">
-            {ruta ? (
-              <p data-testid="ruta-preparar" className="border-l-4 border-primary pl-3">
-                <span className="block font-semibold">{nombre || "Ruta"}</span>
-                <span className="text-sm text-muted-foreground">Unos {Math.round(kilometros(ruta)).toLocaleString("es-ES")} km</span>
-              </p>
-            ) : null}
-            <label className="flex h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-tono/25 font-bold hover:bg-tono/5">
-              <FileUp className="size-5" />
-              {ruta ? "Elegir otro GPX" : "Elegir el fichero GPX"}
-              <input ref={fichero} type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" className="sr-only" onChange={alElegirFichero} aria-label="Fichero GPX de la ruta" />
-            </label>
-          </div>
-          {como === "dibujar" && paso === 1 ? (
-            dibujada && !redibujar ? (
-              <div className="flex flex-col gap-2">
-                <p data-testid="ruta-preparar" className="border-l-4 border-primary pl-3">
-                  <span className="block font-semibold">Ruta dibujada</span>
-                  <span className="text-sm text-muted-foreground">Unos {Math.round(kilometros(dibujada)).toLocaleString("es-ES")} km</span>
-                </p>
-                <Button type="button" variant="outline" className="h-12" onClick={() => setRedibujar(true)}>
-                  <PenLine />
-                  Dibujarla otra vez
-                </Button>
-              </div>
-            ) : (
-              <DibujarRuta
-                desde={punto}
-                inicio={inicio}
-                alCancelar={dibujada ? () => setRedibujar(false) : undefined}
-                alTerminar={(puntos) => {
-                  setDibujada(puntos);
-                  setRedibujar(false);
-                }}
-              />
-            )
-          ) : null}
-          <div hidden={como !== "enlace"}>
-            <Campo etiqueta="Enlace a la ruta" htmlFor={`enlace-${salidaId}`} ayuda="Tiene que empezar por https://">
-              <Input
-                id={`enlace-${salidaId}`}
-                type="url"
-                inputMode="url"
-                placeholder="https://…"
-                maxLength={500}
-                required={como === "enlace"}
-                pattern="https://.+"
-                value={enlace}
-                onChange={(e) => setEnlace(e.target.value)}
-              />
-            </Campo>
-          </div>
-          {aviso ? (
-            <p role="alert" className="border-l-4 border-destructive pl-3 text-sm font-semibold">
-              {aviso}
-            </p>
-          ) : null}
-        </div>
-      ),
-      comprobar: () =>
-        como === "gpx" && !ruta
-          ? "Elige el fichero GPX para seguir."
-          : como === "dibujar" && !dibujada
-            ? "Dibuja la ruta y toca «Usar esta ruta» para seguir."
-            : null,
-    },
-    {
-      id: "mirar",
-      titulo: "Mírala y guárdala",
-      explicacion:
-        como === "gpx"
-          ? "Así se verá en la salida. Si no es la buena, vuelve atrás y elige otro fichero."
-          : como === "dibujar"
-            ? "Así se verá en la salida. Si no es la buena, vuelve atrás y dibújala otra vez."
-            : "Este enlace saldrá en la salida, para abrir la ruta en su app.",
-      contenido: (
-        <div className="flex flex-col gap-2">
-          {rutaQueVa && paso === 2 ? <Mapa punto={punto} ruta={rutaQueVa} className="h-56" /> : null}
-          <p className="font-semibold">
-            {rutaQueVa ? `${nombreQueVa || "Ruta"} · unos ${Math.round(kilometros(rutaQueVa)).toLocaleString("es-ES")} km` : <span className="break-all">{enlace}</span>}
-          </p>
-          {rutaQueVa && !punto ? <p className="text-sm text-muted-foreground">Como aún no hay punto de encuentro, se marca donde empieza la ruta. Lo puedes mover.</p> : null}
-        </div>
-      ),
-    },
-  ];
-
+/** La ruta: dibujada, de un enlace, de un fichero o propuesta, todo sobre el mismo mapa. */
+function PasoDeLaRuta({ slug, salidaId, punto, inicio, ruta, rutaNombre, rutaEnlace }: Props) {
   return (
-    <Formulario accion={guardarMapaDeSalida.bind(null, slug, salidaId)} boton="Guardar la ruta" tamano="lg" vaciar={false} className={CLASE_FORMULARIO_ASISTENTE}>
-      <input type="hidden" name="ruta" value={rutaQueVa ? JSON.stringify(rutaQueVa) : ""} />
-      <input type="hidden" name="ruta_nombre" value={rutaQueVa ? nombreQueVa : ""} />
-      <input type="hidden" name="ruta_enlace" value={como === "enlace" ? enlace.trim() : ""} />
-      {/* Sin punto todavía: se queda en el comienzo de la ruta (se puede mover en el paso del punto). */}
-      {rutaQueVa && !punto ? (
-        <>
-          <input type="hidden" name="encuentro_lat" value={rutaQueVa[0]![0]} />
-          <input type="hidden" name="encuentro_lon" value={rutaQueVa[0]![1]} />
-        </>
-      ) : null}
-      <Asistente pasos={pasos} alCambiarDePaso={setPaso} />
+    <Formulario accion={guardarMapaDeSalida.bind(null, slug, salidaId)} boton="Guardar la ruta" tamano="lg" vaciar={false}>
+      <MapaDeLaSalida soloRuta punto={punto} inicio={inicio} ruta={ruta} rutaNombre={rutaNombre} rutaEnlace={rutaEnlace} />
     </Formulario>
   );
 }

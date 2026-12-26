@@ -25,14 +25,14 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Puedo repetir una ruta que ya hicimos otra vez?",
     respuesta:
-      "Sí. Al crear o editar la salida, en «La ruta», debajo de «Importar GPX» salen las últimas rutas distintas que ha hecho el club, con sus km y el día de la última vez. Toca una y pasa a ser la ruta de esta salida, igual que si subieras su GPX; si aún no habías marcado el punto de encuentro, se pone donde empieza. Puedes cambiarla después por otra, dibujarla o quitarla. Y si quieres repetir la salida entera, entra en la que ya hicisteis y toca «Repetirla otro día»: se abre una nueva con el punto de encuentro, la ruta, las paradas, las plazas y los detalles ya puestos; solo eliges el día. En la de antes sale «¡La vuelven a hacer!» con el día de la nueva.",
+      "Sí. Al crear o editar la salida, en el mapa, elige «La ruta» y toca «Una de antes»: salen las últimas rutas distintas que ha hecho el club, con sus km y el día de la última vez. Toca una y pasa a ser la ruta de esta salida, igual que si subieras su GPX; si aún no habías marcado el punto de encuentro, se pone donde empieza. Puedes cambiarla después por otra, dibujarla o quitarla. Y si quieres repetir la salida entera, entra en la que ya hicisteis y toca «Repetirla otro día»: se abre una nueva con el punto de encuentro, la ruta, las paradas, las plazas y los detalles ya puestos; solo eliges el día. En la de antes sale «¡La vuelven a hacer!» con el día de la nueva.",
     palabras: "repetir ruta anterior antes otra vez misma de siempre reutilizar copiar duplicar salida entera cada año gpx crear salida",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
     pregunta: "No sabemos por dónde ir: ¿Jauría nos propone una ruta?",
     respuesta:
-      "Sí. Al crear o editar la salida, en «La ruta», toca «Dibujarla en el mapa». Di cuántos kilómetros queréis hacer y hacia dónde (o «Hacia donde sea») y pulsa «Proponme una vuelta»: en unos segundos sale una que empieza y acaba donde quedáis, pasando por pueblos y sin autovías (si no queda otra, pisa un trozo y lo dice). Con «Proponme otra» sale una distinta, y si algo no te cuadra arrastras sus marcas o tocas el mapa. Los kilómetros son aproximados. Míratela antes de salir: Jauría no sabe si una carretera está cortada o en mal estado.",
+      "Sí. Al crear o editar la salida, en el mapa, elige «La ruta» y toca «Proponme una». Di cuántos kilómetros queréis hacer y hacia dónde (o «Hacia donde sea») y pulsa «Proponme una vuelta»: en unos segundos sale una que empieza y acaba donde quedáis, pasando por pueblos y sin autovías (si no queda otra, pisa un trozo y lo dice). Con «Proponme otra» sale una distinta, y si algo no te cuadra arrastras sus marcas o tocas el mapa. Los kilómetros son aproximados. Míratela antes de salir: Jauría no sabe si una carretera está cortada o en mal estado.",
     palabras: "proponer ruta circular vuelta sorpresa por donde ir idea kilometros norte sur este oeste sin saber generar",
     donde: { texto: "Ir a Salidas", ruta: "/salidas" },
   },
@@ -53,7 +53,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "No tengo la ruta en GPX: ¿puedo dibujarla en el mapa?",
     respuesta:
-      "Sí. Al crear o editar la salida, en «La ruta», toca «Dibujarla en el mapa» (en «Prepara la salida», elige «La dibujo en el mapa»). Ve tocando el mapa por los sitios por donde vais a pasar, en orden: la línea va sola por las carreteras y abajo salen los km. Si se va por una carretera que no es, toca un punto en la buena o arrastra una marca; con «Sin autovías» busca otras carreteras; «Quitar el último» deshace el último toque y «Volver a la salida» la cierra en redondo. Cuando esté, «Usar esta ruta». Si alguna vez no puede seguir las carreteras, la une en línea recta y te avisa.",
+      "Sí. Al crear o editar la salida, en el mapa, elige «La ruta» (en «Prepara la salida», en el paso de la ruta, ya está elegida). Sale de donde quedáis: ve tocando los sitios por donde vais a pasar, en orden: la línea va sola por las carreteras y abajo salen los km. Si se va por una carretera que no es, toca un punto en la buena o arrastra una marca; con «Sin autovías» busca otras carreteras; «Quitar el último» deshace el último toque y «Volver a la salida» la cierra en redondo (si después tocas otro sitio, se mete por el medio). No hay que confirmar nada: lo que ves es lo que se guarda con la salida. Si alguna vez no puede seguir las carreteras, la une en línea recta y te avisa.",
     palabras: "sin autovias evitar autopista autovia nacional dibujar ruta mapa tocar sin gpx trazar carretera camino pasos marcas km redondo circular crear salida",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
@@ -91,14 +91,14 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo creo una salida rápido?",
     respuesta:
-      "En «Salidas», «Nueva salida». En la misma pantalla pones el nombre, el día y la hora, y el punto de encuentro: debajo salen los sitios donde más soléis quedar, y con un toque se pone el nombre y el punto en el mapa a la vez. Si tienes la ruta en GPX (de Kurviger, Calimoto, Wikiloc…), la importas ahí mismo y el punto se pone donde empieza; si no, la dibujas tocando el mapa y va sola por las carreteras. Las paradas (desayuno, café, repostaje o comida) también van ahí, con su km y dónde: ya no hay un campo aparte para dónde se come o se reposta. El cartel y los datos prácticos (qué cuesta, qué llevar, la vuelta) se añaden luego en «Editar».",
+      "En «Salidas», «Nueva salida». En la misma pantalla pones el nombre, el día y la hora, y el punto de encuentro: debajo salen los sitios donde más soléis quedar, y con un toque se pone el nombre y el punto en el mapa a la vez. La ruta va en ese mismo mapa: arriba eliges qué estás poniendo, «Dónde quedáis» o «La ruta», y la dibujas tocando los sitios por donde pasáis, pegas el enlace de Kurviger, subes un GPX, repites una de antes o dejas que Jauría te proponga una. Las paradas (desayuno, café, repostaje o comida) también van ahí, con su km y dónde: ya no hay un campo aparte para dónde se come o se reposta. El cartel y los datos prácticos (qué cuesta, qué llevar, la vuelta) se añaden luego en «Editar».",
     palabras: "crear nueva salida ruta rapido punto encuentro habitual siempre mapa gpx paradas comida comer repostar desayuno",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
     pregunta: "¿Qué es «Prepara la salida»?",
     respuesta:
-      "A quien lleva una salida, al crearla y mientras falte algo, le sale arriba en la salida la lista de lo que queda por poner, en orden: el punto de encuentro en el mapa (sin él no se puede abrir la ruta), la ruta, quién abre y quién cierra (cuando ya se ha apuntado alguien), las paradas, el cartel, abrirla a todo el mundo (para que salga en «Rutas abiertas»; no en una ruta libre de un club) y la inscripción. El punto y la ruta se ponen ahí mismo, y abrirla es un toque; la ruta, paso a paso: eliges si tienes el fichero GPX, si la dibujas en el mapa o si tienes un enlace, la subes, la dibujas o lo pegas y la ves en el mapa antes de guardarla. Lo demás te lleva a su sitio. Lo que no haga falta, «Me lo salto»; y con «Ahora no» la lista se esconde en ese móvil.",
+      "A quien lleva una salida, al crearla y mientras falte algo, le sale arriba en la salida la lista de lo que queda por poner, en orden: el punto de encuentro en el mapa (sin él no se puede abrir la ruta), la ruta, quién abre y quién cierra (cuando ya se ha apuntado alguien), las paradas, el cartel, abrirla a todo el mundo (para que salga en «Rutas abiertas»; no en una ruta libre de un club) y la inscripción. El punto y la ruta se ponen ahí mismo, y abrirla es un toque; la ruta, en un solo mapa: la dibujas, subes el GPX, pegas el enlace o te proponemos una, y la ves antes de guardarla. Lo demás te lleva a su sitio. Lo que no haga falta, «Me lo salto»; y con «Ahora no» la lista se esconde en ese móvil.",
     palabras: "preparar prepara salida paso a paso lista falta punto encuentro mapa ruta gpx enlace cartel paradas papeles inscripcion ahora no saltar",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
@@ -154,8 +154,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo paso una ruta de Kurviger (o Calimoto, Wikiloc…) a una salida?",
     respuesta:
-      "En Android, con Jauría instalada: en Kurviger abre la ruta, toca compartir o exportar, elige GPX y, en la lista de apps, Jauría. Se abre «Crear salida con esta ruta» con el trazado y los km; eliges el club o grupo, el día y el sitio, y listo. Si Jauría no sale en la lista, instálala primero (en Chrome, «Instalar aplicación»). En el iPhone o en el ordenador: guarda el GPX y en «Nueva salida» toca «Importar GPX» para elegirlo. El punto de encuentro se marca al principio de la ruta; si quedáis en otro sitio, toca el mapa donde sea.",
-    palabras: "kurviger calimoto wikiloc gpx compartir exportar importar ruta android crear salida trazado",
+      "Con el enlace de Kurviger: en Kurviger toca «Compartir», copia el enlace y, en el mapa de «Nueva salida», elige «La ruta», toca «Pegar enlace» y pégalo (o, en Android con Jauría instalada, compártelo con Jauría). La ruta se dibuja sola, con los sitios por los que pasa; el camino lo calcula Jauría, así que mira en el mapa que va por donde quieres. Si la quieres clavada, mejor el GPX. En Android, con Jauría instalada: abre la ruta en Kurviger, toca compartir o exportar, elige GPX y, en la lista de apps, Jauría. Se abre «Crear salida con esta ruta» con el trazado y los km; eliges el club o grupo, el día y el sitio, y listo. Si Jauría no sale en la lista, instálala primero (en Chrome, «Instalar aplicación»). En el iPhone o en el ordenador: guarda el GPX y en «Nueva salida», en «La ruta», toca «Fichero GPX» para elegirlo. El punto de encuentro se marca al principio de la ruta; si quedáis en otro sitio, elige «Dónde quedáis» y toca el mapa.",
+    palabras: "enlace link kurv.gr kurviger calimoto wikiloc gpx compartir exportar importar ruta android crear salida trazado",
     donde: { texto: "Crear con un GPX", ruta: "/compartir-ruta", fuera: true },
   },
   {

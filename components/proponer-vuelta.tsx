@@ -14,7 +14,20 @@ const lista = (nombres: string[]) => (nombres.length < 2 ? nombres.join("") : `$
  * «¿No sabéis por dónde?»: con los km y hacia dónde, propone una vuelta que sale y acaba en la primera marca. Lo que sale
  * son marcas normales del dibujo, para retocarlas. `antes` son las que había, por si se quieren de vuelta.
  */
-export function ProponerVuelta({ marcas, sinAutovias, alProponer }: { marcas: Punto[]; sinAutovias: boolean; alProponer: (marcas: Punto[], sinAutovias: boolean) => void }) {
+export function ProponerVuelta({
+  marcas,
+  sinAutovias,
+  alProponer,
+  alEmpezar,
+  alAcabar,
+}: {
+  marcas: Punto[];
+  sinAutovias: boolean;
+  /** `false`: mientras se buscaba ha cambiado la ruta, y esta ya no se pone. */
+  alProponer: (marcas: Punto[], sinAutovias: boolean) => boolean | void;
+  alEmpezar?: () => void;
+  alAcabar?: () => void;
+}) {
   const [km, setKm] = useState(120);
   const [rumbo, setRumbo] = useState<Rumbo | null>(null);
   const [buscando, setBuscando] = useState(false);
@@ -29,6 +42,7 @@ export function ProponerVuelta({ marcas, sinAutovias, alProponer }: { marcas: Pu
   const proponer = async () => {
     if (!salida || buscando) return;
     setBuscando(true);
+    alEmpezar?.();
     setAviso(null);
     try {
       const radio = Math.round(km / 2.2);
@@ -53,10 +67,13 @@ export function ProponerVuelta({ marcas, sinAutovias, alProponer }: { marcas: Pu
         const v = await proponerVuelta({ salida, km, grados, pueblos, vistas: vistas.current }, camino);
         if (!v) continue;
         vistas.current.push(v.clave);
+        if (alProponer(v.marcas, sin) === false) {
+          setAviso("Has cambiado algo mientras buscábamos. Si la quieres, pídela otra vez.");
+          return;
+        }
         // Lo que había dibujado a mano, para poder volver; otra propuesta encima no lo pisa.
         if (!sigue) setAntes({ marcas, sinAutovias });
         setPropuesta(v.marcas);
-        alProponer(v.marcas, sin);
         setAviso(`Por ${lista(v.por)}. Si algo no te cuadra, arrastra sus marcas.`);
         return;
       }
@@ -71,6 +88,7 @@ export function ProponerVuelta({ marcas, sinAutovias, alProponer }: { marcas: Pu
       setAviso("No hay conexión. Prueba en un rato.");
     } finally {
       setBuscando(false);
+      alAcabar?.();
     }
   };
 
