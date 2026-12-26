@@ -40,7 +40,7 @@ export default async function EditarComercio({ params }: { params: Promise<{ clu
         <TituloSeccion>Quitar este comercio</TituloSeccion>
         <Formulario accion={borrarComercio.bind(null, slug, id)} boton="Quitar el comercio" variante="ghost">
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="seguro" className="size-5 accent-(--primary)" />
+            <input type="checkbox" name="seguro" className="size-5 shrink-0 accent-(--primary)" />
             Sí, quitarlo de la app y de la web del club
           </label>
         </Formulario>

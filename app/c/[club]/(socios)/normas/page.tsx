@@ -39,7 +39,7 @@ export default async function Normas({ params }: { params: Promise<{ club: strin
               : "Este club no usa las normas en Jauría."}
         </Vacio>
         {puede("club.administrar") && esClub(club.tipo) ? (
-          <Link href={`/c/${slug}/junta/funciones`} className="font-semibold text-primary underline underline-offset-4">
+          <Link href={`/c/${slug}/junta/funciones`} className="inline-flex min-h-11 items-center self-start font-semibold text-primary underline underline-offset-4">
             Ir a «Lo que usa el club»
           </Link>
         ) : null}

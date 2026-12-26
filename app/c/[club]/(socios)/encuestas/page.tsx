@@ -72,7 +72,7 @@ export default async function Encuestas({ params }: { params: Promise<{ club: st
                 </Campo>
                 <OpcionesDeEncuesta />
                 <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
-                  <input type="checkbox" name="varias" className="mt-1 size-5 accent-(--primary)" />
+                  <input type="checkbox" name="varias" className="mt-1 size-5 shrink-0 accent-(--primary)" />
                   <span>
                     <span className="block font-semibold">Se puede elegir más de una</span>
                     <span className="text-sm text-muted-foreground">Por ejemplo, para saber qué fechas le vienen bien a cada uno.</span>

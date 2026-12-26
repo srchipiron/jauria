@@ -54,14 +54,14 @@ export default async function Entrar({ searchParams }: Props) {
 
   return (
     <main className="fondo-club mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-5 py-8" style={club ? ({ "--primary": club.color } as React.CSSProperties) : undefined}>
-      <Link href={club ? `/c/${club.slug}` : "/"} className="inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
+      <Link href={club ? `/c/${club.slug}` : "/"} className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         {club ? club.nombre : "Volver"}
       </Link>
 
       <div>
         <Marca />
-        <h1 className="mt-6 text-3xl font-extrabold tracking-tight">
+        <h1 className="titular mt-6 text-4xl">
           {club ? `Entra en tu ${club.tipo === "grupo" ? "grupo" : "club"}` : "Entra en tu club o grupo"}
         </h1>
         <p className="mt-2 text-muted-foreground">Con tu email y tu contraseña de Jauría.</p>

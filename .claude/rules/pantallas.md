@@ -25,7 +25,7 @@ Antes de cambiar una pantalla, buscar su historia: `grep -n "nombre-del-fichero"
 - Tras cambiar `next.config.ts`, reiniciar `npm run dev`.
 - Una foto de fondo (difuminada o bajo un degradado) siempre con `urlDeFoto(ruta, "pequena")`: la grande (hasta 2048 px) solo para leerla o verla en grande.
 - Móvil primero (375 px): botones grandes, letra de 16 px en campos, menú abajo; mirar también las dos columnas de `xl`.
-  Cuantos menos toques mejor; nada escondido en desplegables.
+  Cuantos menos toques mejor; nada escondido en desplegables (salvo las listas larguísimas por temas: ayuda y «Lo que ya trae Jauría»).
 - En pantallas que ve un grupo, nada de «socios», «club» o «junta» a mano (funciones de arriba).
 - Fechas siempre en hora peninsular (`lib/formato.ts`).
 - Nada recarga la página para cambiar algo dentro de ella (pestañas y filtros con estado en la pantalla).

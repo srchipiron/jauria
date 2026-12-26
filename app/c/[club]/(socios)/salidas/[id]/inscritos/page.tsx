@@ -135,7 +135,7 @@ export default async function Inscritos({ params }: { params: Promise<{ club: st
                   ) : null}
                   <Formulario accion={quitarInscripcion.bind(null, slug, id, i.id)} boton="Quitar" variante="ghost" tamano="sm" className="gap-2">
                     <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <input type="checkbox" name="seguro" className="size-5 accent-(--primary)" />
+                      <input type="checkbox" name="seguro" className="size-5 shrink-0 accent-(--primary)" />
                       Sí, quitar esta inscripción
                     </label>
                   </Formulario>

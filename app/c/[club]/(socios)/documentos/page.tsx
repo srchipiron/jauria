@@ -82,7 +82,7 @@ export default async function Documentos({ params }: { params: Promise<{ club: s
                   {lleva ? (
                     <Formulario accion={quitarDocumento.bind(null, slug, d.id)} boton="Quitar" variante="ghost" tamano="sm" className="flex-row items-center gap-3">
                       <label className="flex flex-1 items-center gap-2 text-sm whitespace-nowrap text-muted-foreground">
-                        <input type="checkbox" name="seguro" className="size-5 accent-(--primary)" />
+                        <input type="checkbox" name="seguro" className="size-5 shrink-0 accent-(--primary)" />
                         Sí, quitarlo
                       </label>
                     </Formulario>
@@ -117,7 +117,7 @@ export default async function Documentos({ params }: { params: Promise<{ club: s
                 <div className="grid grid-cols-2 gap-2">
                   {CATEGORIAS_DOCUMENTO.map((c) => (
                     <label key={c.valor} className="flex min-h-12 items-center gap-2 rounded-lg border px-3 has-checked:border-primary has-checked:bg-primary/10">
-                      <input type="radio" name="categoria" value={c.valor} required className="size-5 accent-(--primary)" />
+                      <input type="radio" name="categoria" value={c.valor} required className="size-5 shrink-0 accent-(--primary)" />
                       <span className="font-semibold">{c.nombre}</span>
                     </label>
                   ))}
@@ -128,11 +128,11 @@ export default async function Documentos({ params }: { params: Promise<{ club: s
                 <legend className="mb-1.5 text-sm font-medium">Quién lo ve</legend>
                 <div className="grid grid-cols-2 gap-2">
                   <label className="flex min-h-12 items-center gap-2 rounded-lg border px-3 has-checked:border-primary has-checked:bg-primary/10">
-                    <input type="radio" name="visibilidad" value="socios" defaultChecked className="size-5 accent-(--primary)" />
+                    <input type="radio" name="visibilidad" value="socios" defaultChecked className="size-5 shrink-0 accent-(--primary)" />
                     <span className="font-semibold">Todos los socios</span>
                   </label>
                   <label className="flex min-h-12 items-center gap-2 rounded-lg border px-3 has-checked:border-primary has-checked:bg-primary/10">
-                    <input type="radio" name="visibilidad" value="junta" className="size-5 accent-(--primary)" />
+                    <input type="radio" name="visibilidad" value="junta" className="size-5 shrink-0 accent-(--primary)" />
                     <span className="font-semibold">Solo la junta</span>
                   </label>
                 </div>

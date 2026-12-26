@@ -169,9 +169,9 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
             Mi posición
           </Button>
           {ruta ? (
-            <Button type="button" variant="outline" size="sm" className="h-11" onClick={() => setPunto(ruta[0]!)}>
+            <Button type="button" variant="outline" size="sm" className="h-11 px-2" onClick={() => setPunto(ruta[0]!)}>
               <Route />
-              Inicio de la ruta
+              Inicio de ruta
             </Button>
           ) : null}
           <Button type="button" variant="ghost" size="sm" className="h-11 px-2" aria-expanded={pegar} onClick={() => setPegar((v) => !v)}>

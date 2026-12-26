@@ -55,6 +55,9 @@ export function RutasAbiertas({ rutas, sitio }: { rutas: RutaDeClub[]; sitio: st
     [rutas],
   );
 
+  // Solo los tipos que cambian algo: si todas valen para cualquier moto, elegir la tuya no quita ninguna.
+  const deQueMoto = rutas.some((r) => r.salida.tipos_moto.length) ? TIPOS_DE_MOTO.filter((t) => t.tipo !== "otra") : [];
+
   const ahora = Date.now();
   const filtradas = rutas.filter(({ salida, club }) => {
     if (provincia && provinciaDe(club.provincia)?.nombre !== provincia) return false;
@@ -80,6 +83,20 @@ export function RutasAbiertas({ rutas, sitio }: { rutas: RutaDeClub[]; sitio: st
       fecha: salida.fecha,
     }));
 
+  // Sin ninguna por venir, nada de filtros ni mapa vacío: decirlo y dar por dónde seguir.
+  if (!rutas.length) {
+    return (
+      <section aria-labelledby="sin-rutas" className="flex flex-col gap-3 border-l-4 border-primary py-1 pl-4">
+        <h2 id="sin-rutas" className="text-xl font-bold">Ahora mismo no hay ninguna abierta</h2>
+        <p className="text-foreground/85">En cuanto un club o grupo abra la suya, saldrá aquí. Mientras, busca quien ruede cerca de ti y escríbeles, o llévate las próximas al calendario.</p>
+        <Link href="/clubes" className="inline-flex min-h-11 items-center self-start font-semibold text-primary underline underline-offset-4">
+          Ver clubes y grupos
+        </Link>
+        <CalendarioDeRutas sitio={sitio} provincia="" />
+      </section>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
@@ -95,17 +112,19 @@ export function RutasAbiertas({ rutas, sitio }: { rutas: RutaDeClub[]; sitio: st
             ))}
           </div>
         ) : null}
+        {deQueMoto.length ? (
         <div role="group" aria-label="Tipo de moto" className="flex flex-wrap gap-2">
           <Chip activo={!tipo} onClick={() => setTipo("")}>
             Cualquier moto
           </Chip>
-          {TIPOS_DE_MOTO.filter((t) => t.tipo !== "otra").map((t) => (
+          {deQueMoto.map((t) => (
             <Chip key={t.tipo} activo={tipo === t.tipo} onClick={() => setTipo(t.tipo)}>
               <IconoMoto tipo={t.tipo} className="size-5" />
               {t.nombre}
             </Chip>
           ))}
         </div>
+        ) : null}
         <div role="group" aria-label="Cuándo" className="flex flex-wrap gap-2">
           {CUANDO.map((c) => (
             <Chip key={c.valor} activo={cuando === c.valor} onClick={() => setCuando(c.valor)}>
@@ -128,7 +147,7 @@ export function RutasAbiertas({ rutas, sitio }: { rutas: RutaDeClub[]; sitio: st
             const logo = urlDeFoto(club.logo_ruta, "pequena");
             return (
               <li key={salida.id} className="flex flex-col gap-1.5" style={{ "--primary": club.color } as React.CSSProperties}>
-                <Link href={`/c/${club.slug}`} className="flex items-center gap-2 self-start font-semibold text-foreground/85 hover:text-foreground">
+                <Link href={`/c/${club.slug}`} className="flex min-h-11 items-center gap-2 self-start font-semibold text-foreground/85 hover:text-foreground">
                   {logo ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={logo} alt="" loading="lazy" className="size-7 rounded-md object-contain" />
@@ -144,7 +163,7 @@ export function RutasAbiertas({ rutas, sitio }: { rutas: RutaDeClub[]; sitio: st
           })}
         </ul>
       ) : (
-        <Vacio>No hay rutas abiertas con esos filtros. Prueba con otra provincia u otra moto.</Vacio>
+        <Vacio>No hay rutas abiertas con esos filtros. Prueba a quitar alguno.</Vacio>
       )}
       {/* Con la provincia elegida arriba, el calendario es el de esa provincia. */}
       <CalendarioDeRutas sitio={sitio} provincia={provincia} />

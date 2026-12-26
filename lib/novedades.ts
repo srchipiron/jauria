@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.86",
+    fecha: "2026-12-26",
+    titulo: "Repaso a fondo, para el dedo y para la carretera",
+    cambios: [
+      "Si se va la cobertura y la pantalla llega a medias, se vuelve a pedir sola en cuanto hay red.",
+      "«Volver» en todas las pantallas que no lo tenían: descuentos, cuotas, peligros, tu carné…",
+      "La ayuda, por temas: tocas uno y salen solo sus preguntas.",
+      "«Rutas abiertas» te dice por dónde seguir cuando no hay ninguna por venir.",
+    ],
+    nota: "He ido pantalla por pantalla con el móvil en la mano. Si algo se te atasca, dímelo.",
+  },
+  {
     version: "0.89.85",
     fecha: "2026-12-25",
     titulo: "«Voy», sin crear cuenta",
@@ -49,16 +61,6 @@ export const NOVEDADES: Novedad[] = [
       "La portada enseña el texto a la primera, sin ese medio segundo en blanco.",
     ],
     nota: "Con los guantes puestos y el grupo esperando, medio segundo se hace largo.",
-  },
-  {
-    version: "0.89.83",
-    fecha: "2026-12-25",
-    titulo: "Si vas a la salida de otro club, también te enteras",
-    cambios: [
-      "Si vas a la salida de otro club y la cambian de día, hora o sitio, o la cancelan, te sale en la campana y en el móvil, si tienes puestos los avisos. Antes solo te llegaba un correo.",
-      "Lo mismo si eres simpatizante y te has inscrito en una salida de tu club.",
-    ],
-    nota: "Quien viene de fuera es quien más lejos sale de casa: no puede ser el último en enterarse de que no se hace.",
   },
 ];
 
@@ -117,6 +119,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Si vas a la salida de otro club, los cambios y las cancelaciones te llegan a la campana y al móvil, no solo por correo.",
       "El recordatorio de la víspera llega también a quien se inscribió en la salida, aunque venga de otro club o no tenga cuenta.",
       "Un cuarto de hora antes te aviso de que abras la salida que creaste, y al abrirla aviso a los demás. Si se canceló sola y sí la hicisteis, con «Sí que la hicimos» se guarda, sin puntos.",
       "En «Rutas abiertas», cualquiera dice de dónde sale, cuántos kilómetros y hacia dónde y se lleva una ruta propuesta, sin tener cuenta; se pasa por WhatsApp y sirve para crear la salida.",

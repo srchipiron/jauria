@@ -63,7 +63,7 @@ export default async function EditarApartado({ params }: { params: Promise<{ clu
         <p className="mb-3 text-sm text-muted-foreground">Se quita de la web, con su foto. No se puede deshacer.</p>
         <Formulario accion={borrarBloque.bind(null, slug, id)} boton="Borrar este apartado" variante="peligro">
           <label className="mb-1 flex items-center gap-2 text-sm">
-            <input type="checkbox" name="seguro" className="size-5 accent-(--primary)" />
+            <input type="checkbox" name="seguro" className="size-5 shrink-0 accent-(--primary)" />
             Sí, quiero borrarlo para siempre
           </label>
         </Formulario>

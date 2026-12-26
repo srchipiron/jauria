@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
-import { ArrowLeft, Bike, Flag, Map as Mapa, Smartphone, Trophy, Users } from "lucide-react";
+import { ArrowLeft, Bike, ChevronRight, Flag, Map as Mapa, Smartphone, Trophy, Users } from "lucide-react";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { fechaLarga } from "@/lib/formato";
@@ -96,18 +96,22 @@ export default function Novedades() {
       <section className="flex flex-col gap-5 rounded-3xl border border-tono/10 bg-card/60 p-5">
         <div>
           <h2 className="titular text-2xl">Lo que ya trae Jauría</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Por si llegas nuevo: todo lo que hay hasta hoy.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Por si llegas nuevo: todo lo que hay hasta hoy. Toca un tema.</p>
         </div>
         {RESUMEN.map(({ tema, cosas }, i) => {
           const Icono = ICONOS[i] ?? Bike;
           return (
-            <section key={tema} className="border-t border-tono/10 pt-4 first-of-type:border-t-0 first-of-type:pt-0">
-              <h3 className="flex items-center gap-2.5 font-bold">
+            <details key={tema} className="group border-t border-tono/10">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 pt-3 [&::-webkit-details-marker]:hidden">
+              <h3 className="flex flex-1 items-center gap-2.5 font-bold">
                 <span className="grid size-8 place-items-center rounded-xl bg-primary/15 text-primary">
                   <Icono className="size-4" aria-hidden="true" />
                 </span>
                 {tema}
               </h3>
+              <span className="text-sm text-muted-foreground tabular-nums">{cosas.length}</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" aria-hidden="true" />
+              </summary>
               <ul className="mt-3 flex flex-col gap-2">
                 {cosas.map((cosa) => (
                   <li key={cosa} className="flex gap-3 text-[0.95rem] leading-relaxed text-foreground/85">
@@ -116,7 +120,7 @@ export default function Novedades() {
                   </li>
                 ))}
               </ul>
-            </section>
+            </details>
           );
         })}
       </section>

@@ -17,7 +17,7 @@ export default async function CodigoDelMovil({ searchParams }: { searchParams: P
     <main className="fondo-club mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-5 py-8">
       <div>
         <Marca />
-        <h1 className="mt-6 text-3xl font-extrabold tracking-tight">Falta el código del móvil</h1>
+        <h1 className="titular mt-6 text-4xl">Falta el código del móvil</h1>
         <p className="mt-2 text-muted-foreground">Tienes activada la verificación en dos pasos: con la contraseña sola no se entra.</p>
       </div>
 

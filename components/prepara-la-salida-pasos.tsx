@@ -370,7 +370,7 @@ function PasoDeLaRuta({ slug, salidaId, punto, inicio, ruta: rutaInicial, rutaNo
           <legend className="sr-only">Cómo tienes la ruta</legend>
           {opciones.map((o) => (
             <label key={o.v} className="flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border border-input px-3 py-3 has-checked:border-primary has-checked:bg-primary/10">
-              <input type="radio" name="como_la_tienes" value={o.v} checked={como === o.v} onChange={() => setComo(o.v)} className="mt-0.5 size-5 accent-(--primary)" />
+              <input type="radio" name="como_la_tienes" value={o.v} checked={como === o.v} onChange={() => setComo(o.v)} className="mt-0.5 size-5 shrink-0 accent-(--primary)" />
               <span>
                 <span className="block font-semibold">{o.texto}</span>
                 <span className="text-sm text-muted-foreground">{o.ayuda}</span>

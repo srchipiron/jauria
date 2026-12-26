@@ -65,7 +65,7 @@ export default async function EditarSalida({
         Volver a la salida
       </Link>
 
-      <h1 className="text-2xl font-extrabold tracking-tight">Editar salida</h1>
+      <h1 className="titular text-4xl">Editar salida</h1>
 
       {nueva ? (
         <p role="status" className="flex items-start gap-2 border-l-4 border-exito py-1.5 pl-3 text-sm text-exito">
@@ -221,7 +221,7 @@ export default async function EditarSalida({
         <p className="mb-3 text-sm text-muted-foreground">Para una salida puesta por error o de prueba. Se borra del todo, con quién iba y sus dudas.</p>
         <Formulario accion={borrarSalida.bind(null, slug, id)} boton="Borrar la salida" variante="peligro">
           <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-destructive has-checked:bg-destructive/10">
-            <input type="checkbox" name="seguro" className="mt-1 size-5 accent-[var(--destructive)]" />
+            <input type="checkbox" name="seguro" className="mt-1 size-5 shrink-0 accent-[var(--destructive)]" />
             <span>Sí, quiero borrarla para siempre</span>
           </label>
         </Formulario>

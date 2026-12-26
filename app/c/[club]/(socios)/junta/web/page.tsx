@@ -237,7 +237,7 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
                 ] as const
               ).map((o) => (
                 <label key={o.valor} className="flex cursor-pointer items-start gap-3 rounded-xl border border-input p-4 has-checked:border-primary has-checked:bg-primary/10">
-                  <input type="radio" name="tipo" value={o.valor} defaultChecked={club.tipo === o.valor} className="mt-1 size-5 accent-(--primary)" />
+                  <input type="radio" name="tipo" value={o.valor} defaultChecked={club.tipo === o.valor} className="mt-1 size-5 shrink-0 accent-(--primary)" />
                   <span>
                     <span className="block font-bold">{o.titulo}</span>
                     <span className="text-sm text-muted-foreground">{o.detalle}</span>
@@ -249,7 +249,7 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
             {club.tipo === "grupo" ? null : (
               <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-input p-4 has-checked:border-primary has-checked:bg-primary/10">
                 <input type="hidden" name="cuotas_en_formulario" value="1" />
-                <input type="checkbox" name="lleva_cuotas" defaultChecked={!club.sin_cuotas} className="mt-1 size-5 accent-(--primary)" />
+                <input type="checkbox" name="lleva_cuotas" defaultChecked={!club.sin_cuotas} className="mt-1 size-5 shrink-0 accent-(--primary)" />
                 <span>
                   <span className="block font-bold">El club lleva cuotas</span>
                   <span className="text-sm text-muted-foreground">Si no cobráis cuotas, quítala: dejan de salir en los menús, el inicio y el carné.</span>
@@ -258,7 +258,7 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
             )}
             {/* Privado: nadie de fuera ve nada del club (ni web, ni salidas, ni «Quiero unirme»). */}
             <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-input p-4 has-checked:border-primary has-checked:bg-primary/10">
-              <input type="checkbox" name="privado" defaultChecked={club.privado || sinRevisar} disabled={sinRevisar} className="mt-1 size-5 accent-(--primary)" />
+              <input type="checkbox" name="privado" defaultChecked={club.privado || sinRevisar} disabled={sinRevisar} className="mt-1 size-5 shrink-0 accent-(--primary)" />
               <span>
                 <span className="block font-bold">{pal.Club} privado</span>
                 <span className="text-sm text-muted-foreground">
@@ -280,7 +280,7 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
               <Input id="meta_km" name="meta_km" inputMode="numeric" maxLength={9} placeholder="20000" defaultValue={manada?.meta_km ?? undefined} />
             </Campo>
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
-              <input type="checkbox" name="en_liga" defaultChecked={manada?.en_liga ?? true} className="mt-1 size-5 accent-(--primary)" />
+              <input type="checkbox" name="en_liga" defaultChecked={manada?.en_liga ?? true} className="mt-1 size-5 shrink-0 accent-(--primary)" />
               <span>
                 <span className="block font-semibold">Salir en la Liga {club.tipo === "grupo" ? "de clubes y grupos" : "de clubes"} de Jauría</span>
                 <span className="text-sm text-muted-foreground">Los clubes ordenados por km por miembro cada mes. Solo sale el {pal.club} (nombre, logo y km), nunca nadie del {pal.club}.</span>

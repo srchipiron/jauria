@@ -64,7 +64,7 @@ export function BuscadorAyuda({ slug, preguntas, grupo = false }: { slug: string
       </label>
 
       <p aria-live="polite" className="text-sm text-muted-foreground">
-        {palabras.length ? (encontradas.length === 1 ? "1 respuesta" : `${encontradas.length} respuestas`) : `${preguntas.length} preguntas frecuentes`}
+        {palabras.length ? (encontradas.length === 1 ? "1 respuesta" : `${encontradas.length} respuestas`) : `${preguntas.length} preguntas, por temas`}
       </p>
 
       {encontradas.length ? (
@@ -72,10 +72,17 @@ export function BuscadorAyuda({ slug, preguntas, grupo = false }: { slug: string
           <Lista preguntas={encontradas} slug={slug} abiertas={encontradas.length <= 3} />
         ) : (
           temas.map(({ tema, preguntas: lista }, i) => (
-            <section key={tema} id={`tema-${i}`} className="mt-3 scroll-mt-6 first-of-type:mt-0">
-              <h2 className="mb-2 text-sm font-bold tracking-wider text-muted-foreground uppercase">{tema}</h2>
-              <Lista preguntas={lista} slug={slug} abiertas={false} />
-            </section>
+            // Plegados: con 150 preguntas seguidas, la ayuda eran 19 pantallas de móvil.
+            <details key={tema} id={`tema-${i}`} className="group/tema scroll-mt-6 border-b border-tono/10">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-2 [&::-webkit-details-marker]:hidden">
+                <h2 className="flex-1 text-lg leading-tight font-bold">{tema}</h2>
+                <span className="text-sm text-muted-foreground tabular-nums">{lista.length}</span>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-open/tema:rotate-90" />
+              </summary>
+              <div className="pb-4">
+                <Lista preguntas={lista} slug={slug} abiertas={false} />
+              </div>
+            </details>
           ))
         )
       ) : (
@@ -97,7 +104,7 @@ export function BuscadorAyuda({ slug, preguntas, grupo = false }: { slug: string
         <ul className="flex flex-col border-l border-tono/10">
           {temas.map(({ tema, preguntas: lista }, i) => (
             <li key={tema}>
-              <a href={`#tema-${i}`} className="-ml-px flex min-h-10 items-center justify-between gap-2 border-l border-transparent py-1.5 pl-3 text-sm hover:border-primary hover:text-primary">
+              <a href={`#tema-${i}`} onClick={() => document.getElementById(`tema-${i}`)?.setAttribute("open", "")} className="-ml-px flex min-h-10 items-center justify-between gap-2 border-l border-transparent py-1.5 pl-3 text-sm hover:border-primary hover:text-primary">
                 <span className="first-letter:uppercase">{tema.toLowerCase()}</span>
                 <span className="text-xs text-muted-foreground tabular-nums">{lista.length}</span>
               </a>

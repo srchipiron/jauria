@@ -110,7 +110,7 @@ export function CrearConRuta({ clubes }: { clubes: ClubDondeCrear[] }) {
             <div className="flex flex-col gap-2">
               {clubes.map((c) => (
                 <label key={c.slug} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-input px-3 has-checked:border-primary has-checked:bg-primary/10">
-                  <input type="radio" name="club" value={c.slug} required checked={club === c.slug} onChange={() => setClub(c.slug)} className="size-5 accent-(--primary)" />
+                  <input type="radio" name="club" value={c.slug} required checked={club === c.slug} onChange={() => setClub(c.slug)} className="size-5 shrink-0 accent-(--primary)" />
                   <span className="font-semibold">{c.nombre}</span>
                   {c.oficial ? null : <span className="ml-auto text-sm text-muted-foreground">la propones</span>}
                 </label>
