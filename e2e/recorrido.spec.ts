@@ -4840,6 +4840,17 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     await expect(suya).toContainText("Vas, Paco el del bar");
     await amigo.reload();
     await expect(suya).toContainText("Ya van 2");
+    // Sin cuenta no se le avisa de nada: se lo recuerda su calendario, con el enlace y sin el sitio (26/12/2026).
+    const alCalendario = await suya.getByRole("link", { name: "Añadir a mi calendario" }).getAttribute("href");
+    const cita = await amigo.request.get(alCalendario!);
+    expect(cita.headers()["content-type"]).toContain("text/calendar");
+    const ics = (await cita.text()).replace(/\r\n /g, "");
+    expect(ics).toContain(`SUMMARY:Primera salida · ${NOMBRE}`);
+    expect(ics).toContain("TRIGGER:-P1D");
+    expect(ics).toContain(paraEntrar.pathname + paraEntrar.search);
+    expect(ics).not.toMatch(/Gasolinera|LOCATION|Paco/);
+    // Solo quien dijo «Voy»: con el enlace a secas, no.
+    expect((await fetch(new URL(alCalendario!, page.url()))).status).toBe(404);
     await page.goto(`/c/${slug}/avisos`);
     await expect(page.getByText("1 persona más va, sin cuenta")).toBeVisible();
     await page.goto(`/c/${slug}/inicio`);

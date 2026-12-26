@@ -479,7 +479,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
         ) : (
           <Link href={`/c/${slug}/calendario`} className={CUADRO}>
             <span className="text-sm text-muted-foreground">Calendario</span>
-            <span className={`${NUMERO} first-letter:uppercase`}>{mes}</span>
+            {/* Más pequeño que los números: «Septiembre» no cabía en medio móvil y se partía. */}
+            <span className="text-[clamp(1rem,5.5vw,1.875rem)] leading-tight font-extrabold first-letter:uppercase">{mes}</span>
             <span className="text-sm text-muted-foreground">Las salidas del mes</span>
           </Link>
         )}

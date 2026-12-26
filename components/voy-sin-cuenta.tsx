@@ -1,6 +1,7 @@
-import { CalendarDays, CircleCheck } from "lucide-react";
+import { CalendarDays, CalendarPlus, CircleCheck } from "lucide-react";
 import { Antirrobots } from "@/components/antirrobots";
 import { Formulario } from "@/components/formulario";
+import { Button } from "@/components/ui/button";
 import { Campo, Input } from "@/components/ui/input";
 import { decirQueVoy, yaNoVoySinCuenta } from "@/lib/acciones-entrada";
 import { fechaLarga, hora } from "@/lib/formato";
@@ -37,7 +38,13 @@ export function VoySinCuenta({ slug, tipo, token, salidaId, salida }: { slug: st
           </p>
           {/* Le han puesto plazas, inscripción o tipos de moto después (o han cerrado el enlace): que no dé el sitio por seguro. */}
           {salida.admite ? null : <p className="font-semibold">Algo ha cambiado en esta salida y ya no basta con el nombre: confirma con quien organiza que tienes sitio.</p>}
-          <p className="text-sm text-muted-foreground">Sin cuenta no te podemos avisar si cambia algo: vuelve a abrir este enlace la víspera.</p>
+          <p className="text-sm text-muted-foreground">Sin cuenta no te podemos avisar si cambia algo: vuelve a abrir este enlace la víspera. En tu calendario te lo recuerda el móvil.</p>
+          <Button asChild variant="outline">
+            <a href={`/c/${slug}/entra/${token}/salida.ics?salida=${salidaId}`} download>
+              <CalendarPlus />
+              Añadir a mi calendario
+            </a>
+          </Button>
           <Formulario accion={yaNoVoySinCuenta.bind(null, slug, salidaId)} boton="Ya no voy" variante="outline" />
         </>
       ) : salida.admite ? (
