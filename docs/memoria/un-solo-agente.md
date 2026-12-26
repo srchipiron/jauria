@@ -34,6 +34,11 @@ quedó cada regla. Los textos antiguos siguen en git: `git show 4677aad:docs/aud
 contratar y despedir, encadenar turnos, horarios para no pisarse, mensajes entre agentes y la orden del dueño del 3/12. El cuaderno
 de Remedios (`MEJORA.md`) era el historial de todo eso.
 
+**Repaso del 26/12/2026** (Javi volvió a pasar el encargo; auditado con lo que había ese día): la guardia frena también lo
+prohibido con algo delante (`timeout`, `nohup`, `git -C`, `bash -c`); esperar, juntar y comprobar es un script de `publicar`; fuera
+`find-skills` (un uso en un mes; instalar habilidades sigue siendo con el sí del dueño, en `CLAUDE.md`); y cinco sitios que se
+contradecían o repetían. `publicar` se sigue activando sola: lo necesita la tarea de la mañana.
+
 **Lo que cambia de verdad:**
 
 - El agente principal también junta y publica. A cambio, un `revisor` que no ha escrito el cambio lo lee antes.

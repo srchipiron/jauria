@@ -22,5 +22,6 @@ quien lo lleva en un grupo, otro club, administración sin segundo paso) e inten
 4. **Cada fallo encontrado se queda en el banco como prueba**, y se sube en la misma petición que lo arregla, nunca antes.
 5. En el informe: cuántas comprobaciones, qué zona nueva y qué cayó.
 
-Los sábados, además, el revisor de Supabase (`get_advisors` contra `jauria-pruebas`, solo lectura). Lo esperado (funciones
+Los sábados, además, el revisor de Supabase (`get_advisors` contra `jauria-pruebas`, solo lectura; si no está, el SQL de
+`supabase/splinter`, de GitHub, contra la copia local). Lo esperado (funciones
 públicas que comprueban por dentro, tablas sin reglas que nadie lee) no cuenta; lo nuevo, sí.

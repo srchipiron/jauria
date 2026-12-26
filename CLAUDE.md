@@ -16,7 +16,7 @@ Un solo agente principal lo lleva todo: habla con el dueño, construye, prueba y
 | Buscar fallos, intentar romperla, mejorar | habilidad `auditar` |
 | Clubes, gente nueva, foros y redes | habilidad `clubes` |
 | Antes de publicar código o base de datos | subagente `revisor` (solo lee) |
-| Habilidades de fuera (diseño, React, Postgres, `find-skills`) | si chocan con lo de aquí, manda lo de aquí. Instalar otra: leerla entera y con el sí del dueño |
+| Habilidades de fuera (diseño, React, Postgres) | si chocan con lo de aquí, manda lo de aquí. Instalar otra: leerla entera y con el sí del dueño |
 
 Tareas programadas: **noche** (3:17, `auditar`), **mañana** (9:07, `publicar` y `clubes`) y **miércoles** (10:41, `clubes`).
 

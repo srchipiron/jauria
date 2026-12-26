@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Guardia de Jauría: frena antes de que pase lo que el dueño tiene prohibido (CLAUDE.md → «Decisiones firmes»).
+// Guardia de Jauría: frena antes de que pase lo que el dueño tiene prohibido (CLAUDE.md → «Reglas que valen siempre»).
 // Claude Code la llama antes de cada orden de terminal y de cada llamada a
 // Supabase (`.claude/settings.json`). Salir con 2 frena la llamada y le cuenta al agente el porqué.
 // Solo mira lo que se va a ejecutar: el texto entre comillas y el de un «<<EOF … EOF» no cuenta (escribir un
@@ -12,8 +12,8 @@ const PRUEBAS = "xaqslurfikonzbesmyru";
 
 // Cada regla mira una orden suelta, ya sin textos, que empieza por el programa.
 const REGLAS = [
-  [/^git\s+push\b.*\s(--force|-f)(\s|$)/, "nada de forzar al subir: se junta origin/desarrollo y se sube normal"],
-  [/^git\s+push\b.*(\s|:)(main|desarrollo)(\s|$)/, "a main (el sitio real) y a desarrollo solo se llega por petición (habilidad publicar)"],
+  [/^git\s+push\b.*\s(--force|-[a-z]*f[a-z]*|\+\S+)(\s|$)/i, "nada de forzar al subir: se junta origin/desarrollo y se sube normal"],
+  [/^git\s+push\b.*(\s|:)(refs\/heads\/)?(main|desarrollo)(\s|$)/, "a main (el sitio real) y a desarrollo solo se llega por petición (habilidad publicar)"],
   [/^(npx\s+)?supabase\s+stop\b.*\s--all(\s|$)/, "parar todos los Supabase para también Aeroscan en el ordenador del dueño: usa npm run db:stop"],
   [/^(npx\s+)?vercel\b.*\s--prod(\s|$)/, "el sitio real no se toca sin el dueño"],
 ];
@@ -22,17 +22,37 @@ const MODELO = /claude-(opus|sonnet|haiku|fable)-\d/i;
 const ESCRIBE = /\b(insert\s+into|update\s+\S+\s+set|delete\s+from|truncate|drop|alter|create|grant|revoke)\b/i;
 const PERMISO_DUENO = "-- con permiso del dueño";
 
+// Lo que se pone delante de una orden y no la cambia: «timeout 60 git …», «nohup git …», «FOO=1 git …».
+const DELANTE = /^(?:(?:sudo|env|time|exec|command|nohup|nice(?:\s+-n\s+\S+)?|if|while|until|then|do|else|!|\{)\s+|timeout\s+(?:-[ks]\s+\S+\s+|-\S+\s+)*\d\S*\s+|\w+=\S*\s+)/;
+
+/** La orden sin lo de delante, y «git -C carpeta push» como «git push». */
+function pelada(orden) {
+  let o = orden.trim();
+  for (let antes = ""; antes !== o; ) {
+    antes = o;
+    o = o.replace(DELANTE, "");
+  }
+  return o.replace(/^git(?:\s+(?:-C|-c|--git-dir|--work-tree)(?:\s+|=)\S+|\s+--no-pager)+\s+/, "git ");
+}
+
 /** Quita los textos (lo de dentro de un «<<EOF … EOF» y de las comillas) y deja las órdenes, una por elemento. */
 export function ordenes(linea) {
-  let s = linea;
+  let s = linea.replace(/\\\n/g, " ");
   // «<<'EOF' … EOF»: el cuerpo es texto, no órdenes.
   s = s.replace(/<<-?\s*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n\s*\2(?=\n|$)/g, (m) => m.slice(0, m.indexOf("\n")));
+  // «bash -c "…"»: lo de dentro sí se ejecuta.
+  // (salvo si es a su vez un texto entre comillas: por eso se miran también las comillas sueltas, y se dejan pasar).
+  const trozos = s.matchAll(/\b(?:ba|z)?sh(?:\s+-\w+)*\s+-\w*c\s+(?:'([^']*)'|"((?:[^"\\]|\\.)*)")|'[^']*'|"(?:[^"\\]|\\.)*"/g);
+  const dentro = [...trozos].flatMap((m) => ordenes(m[1] ?? m[2] ?? ""));
+  // Una palabra suelta entre comillas («git push origin "main"») sigue siendo parte de la orden.
+  s = s.replace(/(?<=[\s=])(['"])([\w@:/.+=?&${}-]+)\1(?=\s|$|;|\))/g, "$2");
   // Comillas: lo de dentro es texto (un mensaje, un echo, un python -c…).
   s = s.replace(/'[^']*'/g, "''").replace(/"(?:[^"\\]|\\.)*"/g, '""');
-  return s
+  const sueltas = s
     .split(/\n|;|&&|\|\||\||\$\(|`|\(|\)/)
-    .map((o) => o.trim().replace(/^(sudo|env|time|exec|\w+=\S*)\s+/g, "").trim())
+    .map(pelada)
     .filter(Boolean);
+  return [...sueltas, ...dentro];
 }
 
 /** La rama a la que va una petición de GitHub («desarrollo», «main»…), o null si no se sabe. */
