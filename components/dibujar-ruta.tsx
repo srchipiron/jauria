@@ -1,15 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { LayerGroup, Map as MapaLeaflet } from "leaflet";
+import { useMemo, useRef, useState } from "react";
 import { Check, RotateCcw, Undo2, X } from "lucide-react";
+import { LienzoDeRuta } from "@/components/lienzo-de-ruta";
 import { ProponerVuelta } from "@/components/proponer-vuelta";
 import { Button } from "@/components/ui/button";
 import { curvasDe } from "@/lib/curvas";
 import { aligerar, kilometros, type Punto } from "@/lib/gpx";
-import { crearMapa, prepararMapa } from "@/lib/mapa-base";
-import { cargarLeaflet } from "@/lib/leaflet";
-import { ATRIBUCION_RUTAS, MAXIMO_DE_MARCAS, caminoPorCarretera } from "@/lib/ruta-por-carretera";
+import { useCamino } from "@/lib/usar-camino";
+import { MAXIMO_DE_MARCAS } from "@/lib/ruta-por-carretera";
 
 type Props = {
   /** Donde empieza: el punto de encuentro, si ya está (y entonces es la primera marca). */
@@ -17,14 +16,35 @@ type Props = {
   /** Dónde abrir el mapa si no hay punto (la zona del club). */
   inicio?: { punto: Punto; zoom: number } | null;
   /** `marcas` y `sinAutovias`: con lo que se ha hecho, para poder volver a dibujarla igual (un enlace). */
-  alTerminar: (ruta: Punto[], como: { marcas: Punto[]; sinAutovias: boolean }) => void;
+  alTerminar: (ruta: Punto[], como: { marcas: Punto[]; sinAutovias: boolean; sinRepetir: boolean }) => void;
   /** Una ya empezada (la de un enlace), en vez de solo la salida. */
-  empezada?: { marcas: Punto[]; sinAutovias: boolean } | null;
+  empezada?: { marcas: Punto[]; sinAutovias: boolean; sinRepetir?: boolean } | null;
   /** Sin él no sale «Cancelar» (en un asistente, para volver ya está «Atrás»). */
   alCancelar?: () => void;
 };
 
-const redondo = (p: Punto): Punto => [Math.round(p[0] * 1e5) / 1e5, Math.round(p[1] * 1e5) / 1e5];
+export const mismoSitio = (a: Punto, b: Punto) => a[0] === b[0] && a[1] === b[1];
+
+/**
+ * Añadir un sitio: al final o, si la ruta ya vuelve a la salida, en el tramo que menos rodeo dé. Si fuera al final, la
+ * vuelta de un enlace de Kurviger no se podría corregir tocando: saldría otra ruta detrás.
+ */
+export function meterMarca(marcas: Punto[], p: Punto): Punto[] {
+  const n = marcas.length;
+  if (n < 3 || !mismoSitio(marcas[0]!, marcas[n - 1]!)) return [...marcas, p];
+  const lejos = (a: Punto, b: Punto) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * Math.cos((p[0] * Math.PI) / 180));
+  let mejor = 1;
+  let menos = Infinity;
+  for (let i = 1; i < n; i++) {
+    const rodeo = lejos(marcas[i - 1]!, p) + lejos(p, marcas[i]!) - lejos(marcas[i - 1]!, marcas[i]!);
+    if (rodeo < menos) [menos, mejor] = [rodeo, i];
+  }
+  return [...marcas.slice(0, mejor), p, ...marcas.slice(mejor)];
+}
+
+/** Mover una marca; al mover la salida de una vuelta, se mueve también donde acaba. */
+export const moverMarca = (marcas: Punto[], i: number, p: Punto) =>
+  marcas.map((x, j) => (j === i || (i === 0 && j === marcas.length - 1 && mismoSitio(x, marcas[0]!)) ? p : x));
 
 /**
  * Dibujar la ruta tocando el mapa: cada toque es un sitio por el que pasar y la línea va sola por las carreteras
@@ -33,114 +53,18 @@ const redondo = (p: Punto): Punto => [Math.round(p[0] * 1e5) / 1e5, Math.round(p
  */
 export function DibujarRuta({ desde, inicio, alTerminar, alCancelar, empezada }: Props) {
   const caja = useRef<HTMLDivElement>(null);
-  const mapa = useRef<MapaLeaflet | null>(null);
-  const capa = useRef<LayerGroup | null>(null);
-  const leaflet = useRef<typeof import("leaflet") | null>(null);
   const [marcas, setMarcas] = useState<Punto[]>(empezada?.marcas ?? (desde ? [desde] : []));
-  const [camino, setCamino] = useState<Punto[] | null>(null);
-  const [rectas, setRectas] = useState(false);
   const [sinAutovias, setSinAutovias] = useState(empezada?.sinAutovias ?? false);
-  /** Lo que hay que decir de las autovías cuando se pidió ir sin ellas y no ha salido del todo. */
-  const [ojo, setOjo] = useState("");
-  const [buscando, setBuscando] = useState(false);
-  const [listo, setListo] = useState(false);
-  const marcasAhora = useRef(marcas);
-  marcasAhora.current = marcas;
-
-  useEffect(() => {
-    let vivo = true;
-    prepararMapa();
-    void cargarLeaflet(() => vivo).then((L) => {
-      if (!L || !vivo || !caja.current || mapa.current) return;
-      const centro = desde ?? inicio?.punto ?? ([40.2, -3.7] as Punto);
-      const m = crearMapa(L, caja.current, { centro, zoom: desde ? 12 : (inicio?.zoom ?? 6) });
-      m.attributionControl.addAttribution(ATRIBUCION_RUTAS);
-      m.on("click", (e) => {
-        if (marcasAhora.current.length >= MAXIMO_DE_MARCAS) return;
-        setMarcas((v) => [...v, redondo([e.latlng.lat, e.latlng.lng])]);
-      });
-      capa.current = L.layerGroup().addTo(m);
-      if (empezada && empezada.marcas.length > 1) m.fitBounds(L.latLngBounds(empezada.marcas), { padding: [40, 40] });
-      leaflet.current = L;
-      mapa.current = m;
-      setListo(true);
-    });
-    return () => {
-      vivo = false;
-      mapa.current?.remove();
-      mapa.current = null;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Cada cambio en las marcas pide el camino (esperando un poco por si se siguen tocando).
-  useEffect(() => {
-    if (marcas.length < 2) {
-      setCamino(null);
-      setRectas(false);
-      setBuscando(false);
-      return;
-    }
-    const corte = new AbortController();
-    setBuscando(true);
-    const reloj = setTimeout(async () => {
-      let r = await caminoPorCarretera(marcas, corte.signal, sinAutovias);
-      const falla = sinAutovias && !r;
-      if (falla && !corte.signal.aborted) r = await caminoPorCarretera(marcas, corte.signal);
-      if (corte.signal.aborted) return;
-      setOjo(falla && r ? "Ahora mismo no podemos evitar las autovías." : r?.autovias ? "Pisa algún trozo de autovía." : "");
-      setBuscando(false);
-      setRectas(!r);
-      setCamino(r ? r.puntos : marcas);
-    }, 600);
-    return () => {
-      clearTimeout(reloj);
-      corte.abort();
-    };
-  }, [marcas, sinAutovias]);
-
-  // Pinta la línea y las marcas.
-  useEffect(() => {
-    const L = leaflet.current;
-    const c = capa.current;
-    if (!L || !c || !caja.current) return;
-    c.clearLayers();
-    const color = getComputedStyle(caja.current).getPropertyValue("--primary").trim() || "#f97316";
-    const linea = camino ?? (marcas.length > 1 ? marcas : null);
-    if (linea) {
-      L.polyline(linea, { color: "#0c0a09", weight: 9, opacity: 0.6, lineCap: "round", lineJoin: "round", interactive: false }).addTo(c);
-      L.polyline(linea, { color, weight: 5, opacity: buscando ? 0.55 : 1, dashArray: rectas ? "8 10" : undefined, lineCap: "round", lineJoin: "round", interactive: false }).addTo(c);
-    }
-    marcas.forEach((p, i) => {
-      const texto = i === 0 ? "S" : String(i + 1);
-      const marcador = L.marker(p, {
-        draggable: true,
-        keyboard: false,
-        // En una vuelta, la última marca cae en la salida: que se vea la «S».
-        zIndexOffset: i === 0 ? 500 : 0,
-        title: i === 0 ? "Salida (arrástrala para moverla)" : `Paso ${i + 1} (arrástralo para moverlo)`,
-        icon: L.divIcon({
-          className: "",
-          iconSize: [30, 30],
-          iconAnchor: [15, 15],
-          html: `<span class="mapa-extremo ${i === 0 ? "mapa-salida" : "mapa-paso"}">${texto}</span>`,
-        }),
-      }).addTo(c);
-      marcador.on("dragend", () => {
-        const q = marcador.getLatLng();
-        const aqui = redondo([q.lat, q.lng]);
-        // Al mover la salida de una vuelta, se mueve también donde acaba.
-        setMarcas((v) => v.map((x, j) => (j === i || (i === 0 && j === v.length - 1 && x[0] === v[0]![0] && x[1] === v[0]![1]) ? aqui : x)));
-      });
-    });
-  }, [marcas, camino, rectas, buscando, listo]);
+  const [sinRepetir, setSinRepetir] = useState(empezada?.sinRepetir ?? false);
+  const { camino, rectas, ojo, buscando } = useCamino(marcas, sinAutovias, sinRepetir);
+  const [encuadre, setEncuadre] = useState<{ puntos: Punto[] } | null>(empezada && empezada.marcas.length > 1 ? { puntos: empezada.marcas } : null);
 
   const km = camino ? kilometros(camino) : 0;
   const curvas = useMemo(() => (camino && !rectas ? curvasDe(aligerar(camino)) : null), [camino, rectas]);
   const proponer = (nuevas: Punto[], sin: boolean) => {
     setSinAutovias(sin);
     setMarcas(nuevas);
-    if (leaflet.current) mapa.current?.fitBounds(leaflet.current.latLngBounds(nuevas), { padding: [40, 40] });
+    setEncuadre({ puntos: nuevas });
     caja.current?.scrollIntoView({ block: "center", behavior: "smooth" });
   };
   const lleno = marcas.length >= MAXIMO_DE_MARCAS;
@@ -152,11 +76,28 @@ export function DibujarRuta({ desde, inicio, alTerminar, alCancelar, empezada }:
         <input type="checkbox" checked={sinAutovias} onChange={(e) => setSinAutovias(e.target.checked)} className="size-6 accent-primary" />
         Sin autovías
       </label>
+      <label className="-mt-3 flex min-h-11 items-center gap-3 font-semibold">
+        <input type="checkbox" checked={sinRepetir} onChange={(e) => setSinRepetir(e.target.checked)} className="size-6 shrink-0 accent-primary" />
+        Volver por otra carretera, si la hay
+      </label>
       <p className="text-sm">
         O dibújala tú: toca el mapa por los sitios por donde vais a pasar, en orden. La línea va sola por las carreteras; para que vaya
         por otra, toca un punto en ella o arrastra una marca.
       </p>
-      <div ref={caja} role="application" aria-label="Mapa para dibujar la ruta: toca para añadir un paso" className="mapa-jauria isolate z-0 h-[28rem] w-full cursor-crosshair overflow-hidden rounded-xl border bg-muted lg:h-[32rem]" />
+      <div ref={caja}>
+        <LienzoDeRuta
+          etiqueta="Mapa para dibujar la ruta: toca para añadir un paso"
+          marcas={marcas}
+          linea={camino ?? (marcas.length > 1 ? marcas : null)}
+          rectas={rectas}
+          buscando={buscando}
+          alTocar={(p) => setMarcas((v) => (v.length < MAXIMO_DE_MARCAS ? [...v, p] : v))}
+          alMoverMarca={(i, p) => setMarcas((v) => moverMarca(v, i, p))}
+          inicio={desde ? { punto: desde, zoom: 12 } : inicio}
+          encuadre={encuadre}
+          className="h-[28rem] lg:h-[32rem]"
+        />
+      </div>
       <p data-testid="estado-dibujo" aria-live="polite" className="text-sm text-muted-foreground">
         {marcas.length === 0
           ? "Toca donde empieza la ruta."
@@ -189,7 +130,7 @@ export function DibujarRuta({ desde, inicio, alTerminar, alCancelar, empezada }:
             Cancelar
           </Button>
         ) : null}
-        <Button type="button" className={alCancelar ? "h-11" : "col-span-2 h-11"} disabled={!camino || buscando} onClick={() => camino && alTerminar(aligerar(camino), { marcas, sinAutovias })}>
+        <Button type="button" className={alCancelar ? "h-11" : "col-span-2 h-11"} disabled={!camino || buscando} onClick={() => camino && alTerminar(aligerar(camino), { marcas, sinAutovias, sinRepetir })}>
           <Check />
           Usar esta ruta
         </Button>

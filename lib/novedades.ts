@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.88",
+    fecha: "2026-12-26",
+    titulo: "La salida entera, en un solo mapa",
+    cambios: [
+      "Al crear una salida ya no hay un mapa para el punto y otro para la ruta: es el mismo. Arriba eliges qué estás poniendo, tocas, y lo que ves es lo que se guarda.",
+      "Pega el enlace de Kurviger y la ruta se dibuja sola, con su nombre y sus kilómetros. En Android, también compartiéndolo con Jauría. Si no va por donde quieres, la corriges con el dedo.",
+      "Al dibujar una ruta puedes pedir que vuelva por otra carretera, si la hay.",
+    ],
+    nota: "Al ir a crear una ruta no me encontraba a gusto saltando de un mapa a otro. Y ojo con Kurviger: el enlace trae los sitios por los que pasas, no el camino exacto: échale un ojo. Si la quieres clavada, súbela en GPX.",
+  },
+  {
     version: "0.89.87",
     fecha: "2026-12-26",
     titulo: "Que no se le pase a nadie",
@@ -48,17 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "«Rutas abiertas» te dice por dónde seguir cuando no hay ninguna por venir.",
     ],
     nota: "He ido pantalla por pantalla con el móvil en la mano. Si algo se te atasca, dímelo.",
-  },
-  {
-    version: "0.89.85",
-    fecha: "2026-12-25",
-    titulo: "«Voy», sin crear cuenta",
-    cambios: [
-      "Al mandar una salida por WhatsApp, tus amigos dicen «Voy» con solo su nombre: ni cuenta, ni contraseña, ni instalar nada.",
-      "Los ves en la salida, en «Sin cuenta», y te aviso en la campana y en el móvil cuando alguien dice que va.",
-      "Si luego se crean la cuenta desde el mismo enlace, pasan a estar apuntados sin hacer nada más.",
-    ],
-    nota: "Siempre hay uno que no se baja aplicaciones. Ese también viene a rodar.",
   },
 ];
 
