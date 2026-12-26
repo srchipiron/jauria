@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Espera las comprobaciones de una petición a desarrollo, la junta y mira que pruebas la sirve. Cuándo y con qué permiso:
+# ../SKILL.md. Se lanza en segundo plano: tarda unos 40 minutos.
+#   bash juntar.sh <petición> <sha entero> "<título, sin el número>" <fichero con el mensaje> [<ruta> "<texto que tiene que salir>"]
+#   bash juntar.sh --mirar <petición> <sha entero>      solo dice cómo está; no espera ni junta
+set -u
+R=repos/srchipiron/jauria
+WEB=https://pruebas.jauria.club
+parar() { echo "NO: $*" >&2; exit 1; }
+
+mirar=no
+[ "${1:-}" = --mirar ] && { mirar=si; shift; }
+N=${1:-} SHA=${2:-} TITULO=${3:-} MENSAJE=${4:-} RUTA=${5:-} TEXTO=${6:-}
+[[ $N =~ ^[0-9]+$ && $SHA =~ ^[0-9a-f]{40}$ ]] || parar "faltan el número de la petición y su commit entero"
+[ $mirar = si ] || [[ -n $TITULO && -s $MENSAJE ]] || parar "faltan el título y el fichero con el mensaje"
+
+# Solo peticiones abiertas, a desarrollo, de una rama de este repositorio y con ese último commit.
+comprobar_peticion() {
+  local p
+  p=$(gh api "$R/pulls/$N" --jq '"\(.state) \(.draft) \(.base.ref) \(.head.repo.full_name) \(.head.sha)"') || parar "GitHub no contesta"
+  [ "$p" = "open false desarrollo srchipiron/jauria $SHA" ] || parar "la petición $N no se puede juntar así: $p"
+}
+comprobaciones() { gh api "$R/commits/$SHA/check-runs?per_page=100" --jq '.check_runs[]|"\(.name): \(.status) \(.conclusion)"'; }
+publicacion() { gh api "$R/actions/workflows/publicar.yml/runs?per_page=1" --jq '.workflow_runs[0]|"\(.head_sha) \(.status) \(.conclusion)"'; }
+
+comprobar_peticion
+if [ $mirar = si ]; then
+  comprobaciones
+  echo "Publicar: $(publicacion)"
+  curl -s -m 15 "$WEB/mantenimiento/estado"; echo
+  exit 0
+fi
+
+# Hasta una hora. Sin ninguna comprobación a la vista no se junta.
+for _ in $(seq 120); do
+  c=$(comprobaciones) || c=""
+  echo "$c" | grep -qE "failure|cancelled|timed_out|action_required" && parar "en rojo: $c"
+  [ -n "$c" ] && ! echo "$c" | grep -qvE ": completed (success|skipped|neutral)$" && break
+  c=""; sleep 30
+done
+[ -n "$c" ] || parar "las comprobaciones no han acabado en una hora"
+echo "$c"
+for _ in $(seq 90); do [[ $(publicacion) == *" completed "* ]] && break; sleep 20; done
+[[ $(publicacion) == *" completed "* ]] || parar "hay otra publicación en marcha que no acaba"
+
+comprobar_peticion
+JUNTO=$(gh api -X PUT "$R/pulls/$N/merge" -f merge_method=squash -f sha="$SHA" -f commit_title="$TITULO (#$N)" -F commit_message=@"$MENSAJE" --jq .sha) || parar "GitHub no la ha juntado"
+echo "Juntada: $JUNTO"
+
+for _ in $(seq 120); do
+  p=$(publicacion); [[ $p == "$JUNTO completed"* ]] && break
+  sleep 30
+done
+[[ $p == "$JUNTO completed success" ]] || parar "juntada, pero Publicar no ha acabado bien: $p"
+estado=$(curl -s -m 15 "$WEB/mantenimiento/estado"); echo "$estado"
+[[ $estado == *"\"commit\":\"${JUNTO:0:7}"* && $estado == *'"bd":true'* ]] || parar "pruebas no sirve ese commit"
+for r in / /rutas /novedades /entrar /crear; do echo "$r $(curl -s -m 20 -o /dev/null -w '%{http_code}' "$WEB$r")"; done
+[ -z "$RUTA" ] || { curl -s -m 20 "$WEB$RUTA" | grep -qF -- "$TEXTO" || parar "en $RUTA no sale «$TEXTO»"; echo "«$TEXTO» sale en $RUTA"; }
+echo "PUBLICADA"

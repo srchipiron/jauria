@@ -40,7 +40,16 @@ la de arriba y se cierran las demás diciendo en cuál van.
 
 ## 4. Juntar
 
-Con todo en verde y el mensaje escrito a mano (si lo deja GitHub, copia todos los commits de la rama):
+**Lo normal, con el script:** espera las comprobaciones, la junta y mira que pruebas la sirve (pasos 4 y 5, menos probar lo
+nuevo). Antes, el `revisor` si toca. En segundo plano, y no se da por publicada hasta que diga `PUBLICADA`:
+
+```
+J=.claude/skills/publicar/scripts/juntar.sh
+bash $J --mirar <n> <sha entero>      # cómo está; no junta nada
+bash $J <n> <sha entero> "<título con la versión>" <fichero con el mensaje> [/ruta "texto nuevo que tiene que salir"]
+```
+
+A mano, si el script se para. Con todo en verde y el mensaje escrito a mano (si lo deja GitHub, copia todos los commits de la rama):
 
 ```
 gh api -X PUT repos/srchipiron/jauria/pulls/<n>/merge -f merge_method=squash -f sha=<sha comprobado> \
