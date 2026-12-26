@@ -1707,3 +1707,4 @@ de pruebas, salto 0 (antes 0,18). **Ojo:** si cambia la letra, volver a medir lo
   - **Compartido desde el móvil, un sitio no trae coordenadas** (41 de 45 enlaces reales): solo nombre y código. La primera mitad del código es una celda S2; medida, acierta a <200 m con negocios pero falla por km con pueblos y calles, así que solo lleva el mapa allí (`cercaDelCodigo`) y se pide tocar. Las rutas sí las traen siempre.
   - Los de un sitio suelto sirven para el punto: `components/pegar-sitio.tsx`, en la salida, «Prepara la salida» y la sede.
   - Arreglado: si Android compartía GPX y enlace a la vez, el enlace pisaba el trazado bueno.
+- **Repaso de la organización (sin versión ni migración, 26/12/2026; Javi: «Prefiero pocas skills buenas a muchas»).** Detalle en `docs/memoria/un-solo-agente.md`. **Ojo:** al añadir una orden a la guardia, probarla también con `timeout 60` y con `git -C` delante: así se colaba lo prohibido.

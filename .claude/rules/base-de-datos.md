@@ -9,8 +9,8 @@ paths:
 Detalle completo: `docs/memoria/base-de-datos.md` (tablas, permisos, catálogo JAU) y `docs/memoria/historia.md`
 (buscar con grep por tabla o función antes de cambiarla: casi todo tiene historia).
 
-- Migración nueva con el siguiente número libre (`ls supabase/migrations | tail -3`) y prueba pgTAP con el siguiente
-  número de `supabase/tests`. Aplicar en local con `npx supabase migration up --local` y probar con
+- Migración nueva con el número libre y prueba pgTAP con el suyo: los dice `node scripts/numeros-libres.mjs`, que cuenta también las
+  peticiones abiertas. Aplicar en local con `npx supabase migration up --local` y probar con
   `npx supabase test db supabase/tests/NN_….test.sql`; al final, `npm run test:db` entero.
 - Pruebas: usuario con `tests.como(uuid)` (crear el esquema `tests` en la prueba, como en la 83); `begin … rollback`.
 - Insertar saltando disparadores: `set local session_replication_role = replica`. En salidas, poner a mano

@@ -28,9 +28,9 @@ description: Úsala al terminar un cambio de Jauría que vaya a pruebas, antes d
      plazos que no dependen de la app.
 5. **Memoria**: entrada al final de «Estado» en `docs/memoria/historia.md` (versión, migración, fecha, quién lo
    pidió, qué se decidió y por qué, y los «ojo»). Si es una regla que vale siempre, una línea en `CLAUDE.md` o en
-   `.claude/rules/` (CLAUDE.md por debajo de ~200 líneas). Migración nueva: a la lista de `docs/memoria/estructura.md`;
+   `.claude/rules/` (CLAUDE.md, menos de 100 líneas). Migración nueva: a la lista de `docs/memoria/estructura.md`;
    error JAU nuevo: al catálogo de `docs/memoria/base-de-datos.md`. Tachar en `docs/auditoria/PENDIENTES.md`.
 6. **Petición**: `git fetch origin desarrollo && git merge origin/desarrollo`, commit sin identificadores de modelo, subir a
    una rama propia y petición a `desarrollo` con `gh api repos/srchipiron/jauria/pulls` (qué cambia, por qué y qué se
-   comprobó). Luego, habilidad `publicar`.
+   comprobó). Luego, habilidad `publicar`; en una tarea programada que diga «sin juntar», se deja abierta y lista.
 7. **Al dueño**: qué se hizo y por qué, en español llano, sin jerga.
