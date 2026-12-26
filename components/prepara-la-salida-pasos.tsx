@@ -6,9 +6,9 @@ import { Check, LocateFixed, Route } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { Mapa } from "@/components/mapa";
 import { MapaDeLaSalida } from "@/components/mapa-de-la-salida";
-import { Campo, Input } from "@/components/ui/input";
+import { PegarSitio } from "@/components/pegar-sitio";
 import { abrirSalida, guardarMapaDeSalida } from "@/lib/acciones";
-import { leerCoordenadas, type Punto } from "@/lib/gpx";
+import type { Punto } from "@/lib/gpx";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -266,8 +266,8 @@ function IrA({ href, children }: { href: string; children: ReactNode }) {
 /** El punto de encuentro: tocar el mapa, «Mi posición», el comienzo de la ruta o pegar las coordenadas. */
 function PasoDelPunto({ slug, salidaId, inicio, punto: inicial, ruta }: Props) {
   const [punto, setPunto] = useState<Punto | null>(inicial);
-  const [coordenadas, setCoordenadas] = useState("");
   const [aviso, setAviso] = useState<string | null>(null);
+  const [cerca, setCerca] = useState<Punto | null>(null);
 
   function usarMiPosicion() {
     setAviso(null);
@@ -284,7 +284,7 @@ function PasoDelPunto({ slug, salidaId, inicio, punto: inicial, ruta }: Props) {
       <input type="hidden" name="encuentro_lat" value={punto?.[0] ?? ""} />
       <input type="hidden" name="encuentro_lon" value={punto?.[1] ?? ""} />
       <div>
-        <Mapa punto={punto} ruta={ruta} alElegir={setPunto} inicio={inicio} />
+        <Mapa key={cerca?.join()} punto={punto} ruta={cerca ? null : ruta} alElegir={setPunto} inicio={cerca ? { punto: cerca, zoom: 14 } : inicio} />
         <p data-testid="punto-preparar" className={cn("mt-1.5 text-sm", punto ? "text-muted-foreground" : "font-semibold")}>
           {punto ? "Marcado. Toca el mapa para moverlo." : "Toca el mapa donde quedáis."}
         </p>
@@ -301,19 +301,7 @@ function PasoDelPunto({ slug, salidaId, inicio, punto: inicial, ruta }: Props) {
           </button>
         ) : null}
       </div>
-      <Campo etiqueta="O pega las coordenadas" htmlFor={`coordenadas-${salidaId}`} ayuda="Como salen al mantener pulsado un sitio en Google Maps: 36.8381, -2.4597">
-        <Input
-          id={`coordenadas-${salidaId}`}
-          inputMode="text"
-          placeholder="36.8381, -2.4597"
-          value={coordenadas}
-          onChange={(e) => {
-            setCoordenadas(e.target.value);
-            const leidas = leerCoordenadas(e.target.value);
-            if (leidas) setPunto(leidas);
-          }}
-        />
-      </Campo>
+      <PegarSitio id={`coordenadas-${salidaId}`} punto={punto} alLeer={setPunto} alAcercar={(p) => (setPunto(null), setCerca(p))} />
       {aviso ? (
         <p role="alert" className="border-l-4 border-destructive pl-3 text-sm font-semibold">
           {aviso}

@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { LocateFixed, MapPin, Trash2 } from "lucide-react";
 import { Mapa } from "@/components/mapa";
+import { PegarSitio } from "@/components/pegar-sitio";
 import { Button } from "@/components/ui/button";
-import { Campo, Input } from "@/components/ui/input";
-import { leerCoordenadas, type Punto } from "@/lib/gpx";
+import type { Punto } from "@/lib/gpx";
 
 type Props = {
   punto: Punto | null;
@@ -20,7 +20,7 @@ type Props = {
 export function ElegirPunto({ punto: inicial, prefijo }: Props) {
   const [punto, setPunto] = useState<Punto | null>(inicial);
   const [aviso, setAviso] = useState<string | null>(null);
-  const [coordenadas, setCoordenadas] = useState("");
+  const [cerca, setCerca] = useState<Punto | null>(null);
 
   function usarMiPosicion() {
     setAviso(null);
@@ -32,20 +32,11 @@ export function ElegirPunto({ punto: inicial, prefijo }: Props) {
     );
   }
 
-  function alEscribir(texto: string) {
-    setCoordenadas(texto);
-    const leidas = leerCoordenadas(texto);
-    if (leidas) {
-      setPunto(leidas);
-      setAviso(null);
-    }
-  }
-
   return (
     <div className="flex flex-col gap-3">
       <input type="hidden" name={`${prefijo}_lat`} value={punto?.[0] ?? ""} />
       <input type="hidden" name={`${prefijo}_lon`} value={punto?.[1] ?? ""} />
-      <Mapa punto={punto} alElegir={setPunto} className="lg:h-[26rem]" />
+      <Mapa key={cerca?.join()} punto={punto} alElegir={setPunto} inicio={cerca ? { punto: cerca, zoom: 14 } : undefined} className="lg:h-[26rem]" />
       <p data-testid="estado-sede" className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <MapPin className="size-4 shrink-0" />
         {punto ? `Marcado en ${punto[0]}, ${punto[1]}. Toca el mapa para cambiarlo.` : "Toca el mapa donde está el sitio."}
@@ -62,9 +53,7 @@ export function ElegirPunto({ punto: inicial, prefijo }: Props) {
           </Button>
         ) : null}
       </div>
-      <Campo etiqueta="O pega las coordenadas" htmlFor={`${prefijo}_coordenadas`} ayuda="Como salen al mantener pulsado un sitio en Google Maps: 36.8381, -2.4597">
-        <Input id={`${prefijo}_coordenadas`} inputMode="text" placeholder="36.8381, -2.4597" value={coordenadas} onChange={(e) => alEscribir(e.target.value)} />
-      </Campo>
+      <PegarSitio id={`${prefijo}_coordenadas`} punto={punto} alLeer={(p) => (setPunto(p), setAviso(null))} alAcercar={(p) => (setPunto(null), setCerca(p))} />
       {aviso ? (
         <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
           {aviso}

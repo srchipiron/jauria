@@ -250,8 +250,8 @@ export default function Privacidad() {
           <li>
             <strong>Dibujar una ruta</strong>: al dibujar la ruta de una salida tocando el mapa, o al pedir que te proponga una vuelta (también en «Rutas cerca de ti», sin cuenta), tu navegador manda los puntos que tocas (solo las
             coordenadas, sin tu nombre ni el del club) a los servidores de rutas de FOSSGIS (asociación alemana de OpenStreetMap), que devuelven el camino por
-            carretera. Reciben tu dirección IP y guardan la petición en su registro, como cualquier web. Lo mismo pasa al traer una ruta con un enlace de Kurviger: además, nuestro servidor abre ese enlace
-            corto para leer los puntos. A Kurviger no le llega ningún dato tuyo ni tu dirección IP.
+            carretera. Reciben tu dirección IP y guardan la petición en su registro, como cualquier web. Lo mismo pasa al traer una ruta con un enlace de Kurviger o de Google Maps: además, si el enlace es de los
+            cortos, nuestro servidor pregunta a dónde lleva para leer los puntos (también al pegar el enlace de un sitio). Ni a Kurviger ni a Google les llega ningún dato tuyo ni tu dirección IP.
           </li>
           <li>
             <strong>El tiempo</strong>: la previsión de las salidas la pide nuestro servidor a Open-Meteo (Suiza) solo con coordenadas del punto de

@@ -63,7 +63,7 @@ export function CrearConRuta({ clubes }: { clubes: ClubDondeCrear[] }) {
       ) : null}
       {!compartido.ruta && !compartido.enlace ? (
         <p className="text-foreground/90">
-          Pega el enlace de <strong>Kurviger</strong> o elige un <strong>GPX</strong>. En Android, con Jauría instalada, también puedes compartir la ruta desde la app que uses y
+          Pega el enlace de <strong>Kurviger</strong> o de <strong>Google Maps</strong>, o elige un <strong>GPX</strong>. En Android, con Jauría instalada, también puedes compartir la ruta desde la app que uses y
           elegir <strong>Jauría</strong> en la lista.
         </p>
       ) : null}

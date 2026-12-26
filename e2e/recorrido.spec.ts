@@ -1020,9 +1020,9 @@ test("un enlace de Kurviger se dibuja solo: al crear con una ruta y en una salid
     "https://kurviger.com/es/plan?point=36.99696%2C-3.06954&point=36.93027%2C-3.34419&shaping.1=true&point=36.99696%2C-3.06954&weighting=curvaturefastest" +
     `&additional_weighting=avoid_edges&avoid_motorways=true&document_title=V%C3%A1lor%20en%20redondo${"&details=street_name".repeat(20)}`;
   // Sin cuenta no se pregunta a nadie; y de fuera de Kurviger, tampoco con ella.
-  expect((await page.request.get(`/api/kurviger?enlace=${encodeURIComponent(ENLACE)}`)).status()).toBe(401);
+  expect((await page.request.get(`/api/enlace-de-ruta?enlace=${encodeURIComponent(ENLACE)}`)).status()).toBe(401);
   await entrar(page, "ruta@demo.test");
-  expect((await page.request.get(`/api/kurviger?enlace=${encodeURIComponent("https://kurviger.com.otro.test/plan?point=1,2&point=3,4")}`)).status()).toBe(422);
+  expect((await page.request.get(`/api/enlace-de-ruta?enlace=${encodeURIComponent("https://kurviger.com.otro.test/plan?point=1,2&point=3,4")}`)).status()).toBe(422);
 
   // Lo que manda Android al compartir un enlace: llega entero, aunque sea largo.
   const recibido = await page.request.post("/compartir-ruta/recibir", { multipart: { texto: `Mira mi ruta: ${ENLACE}` } });
@@ -1032,7 +1032,7 @@ test("un enlace de Kurviger se dibuja solo: al crear con una ruta y en una salid
   await page.getByRole("button", { name: "Pegar enlace" }).click();
   const campo = page.getByLabel("Enlace a la ruta en otra app");
   await campo.fill(ENLACE);
-  await expect(page.getByTestId("estado-dibujo")).toContainText("Trayendo la ruta de Kurviger");
+  await expect(page.getByTestId("estado-dibujo")).toContainText("Trayendo la ruta");
   await expect(page.getByLabel("Nombre de la salida")).toHaveValue("Válor en redondo", { timeout: 15_000 });
   // Dos peticiones: la ruta entera y la vuelta, esquivando la ida.
   expect(esquivando[0]).toBe(0);
@@ -1064,7 +1064,7 @@ test("un enlace de Kurviger se dibuja solo: al crear con una ruta y en una salid
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
   // En «Nueva salida»: si mientras llega se pone un GPX, manda el GPX.
-  await page.route("**/api/kurviger?**", async (ruta) => {
+  await page.route("**/api/enlace-de-ruta?**", async (ruta) => {
     await new Promise((listo) => setTimeout(listo, 1500));
     await ruta.continue().catch(() => {});
   });
@@ -1072,7 +1072,7 @@ test("un enlace de Kurviger se dibuja solo: al crear con una ruta y en una salid
   await page.getByRole("button", { name: "La ruta", exact: true }).click();
   await page.getByRole("button", { name: "Pegar enlace" }).click();
   await campo.fill(ENLACE);
-  await expect(page.getByTestId("estado-dibujo")).toContainText("Trayendo la ruta de Kurviger");
+  await expect(page.getByTestId("estado-dibujo")).toContainText("Trayendo la ruta");
   await page.getByLabel("Fichero GPX de la ruta").setInputFiles({
     name: "la-del-fichero.gpx",
     mimeType: "application/gpx+xml",
@@ -1100,6 +1100,79 @@ test("un enlace de Kurviger se dibuja solo: al crear con una ruta y en una salid
   const marcado = await page.locator('input[name="encuentro_lat"]').inputValue();
   await expect(page.getByTestId("estado-ruta")).toContainText("Válor en redondo", { timeout: 15_000 });
   await expect(page.locator('input[name="encuentro_lat"]')).toHaveValue(marcado);
+});
+
+test("un enlace de Google Maps pone la ruta o el sitio; el de Calimoto explica cómo sacar el GPX", async ({ page }) => {
+  await rutasDeMentira(page);
+  // Como los que salen de «Compartir indicaciones»: la segunda parada lleva detrás una línea arrastrada.
+  const RUTA =
+    "https://www.google.es/maps/dir/Gasolinera+Repsol,+Av.+del+Mar,+04770+Adra,+Almer%C3%ADa/Berja,+Almer%C3%ADa/Mirador+del+Collado/@36.8,-3,11z/data=!4m24!4m23" +
+    "!1m5!1m1!1s0x0:0x1!2m2!1d-3.0205!2d36.7496!1m10!1m1!1s0x0:0x2!2m2!1d-2.9499!2d36.8455!3m4!1m2!1d-2.91!2d36.87!3s0x0:0x3!1m5!1m4!1s0x0:0x4!8m2!3d36.9001!4d-2.8702?entry=ttu";
+  const SITIO = "https://www.google.com/maps/place/Venta+Los+Arcos,+04760+Berja/@36.84,-2.95,17z/data=!3m1!4b1!4m6!3m5!1s0x0:0x5!8m2!3d36.8412!4d-2.9466!16s%2Fg%2F11?entry=tts";
+  await entrar(page, "ruta@demo.test");
+  const leer = async (enlace: string) => page.request.get(`/api/enlace-de-ruta?enlace=${encodeURIComponent(enlace)}`);
+  expect(await (await leer(RUTA)).json()).toMatchObject({
+    marcas: [[36.7496, -3.0205], [36.8455, -2.9499], [36.87, -2.91], [36.9001, -2.8702]],
+    nombre: "Gasolinera Repsol – Mirador del Collado",
+    faltan: [],
+    sinPrincipio: false,
+  });
+  expect(await (await leer("https://www.google.com/maps/dir//36.8,-2.4/Berja/36.9,-2.5/")).json()).toMatchObject({ marcas: [[36.8, -2.4], [36.9, -2.5]], faltan: ["Berja"], sinPrincipio: true });
+  expect(await (await leer("https://maps.google.com/?q=36.84,-2.46")).json()).toEqual({ sitio: [36.84, -2.46], nombre: null });
+  // Como los manda un móvil: sin coordenadas, con un código que solo dice por dónde cae (aquí, el centro de Tarragona).
+  const movil = await (await leer("https://maps.google.com/?q=FOTO+13,+C.+de+Canyelles,+9,+43001+Tarragona&ftid=0x12a3fcd45bdd95c5:0x9ac1bbb7a200018e&g_st=ic")).json();
+  expect(movil.nombre).toBe("FOTO 13");
+  expect(movil.sitio).toBeUndefined();
+  expect(Math.hypot(movil.cerca[0] - 41.116, movil.cerca[1] - 1.252)).toBeLessThan(0.01);
+  // Parecidos que no lo son, y uno que no dice dónde.
+  for (const malo of ["https://google.com.otro.test/maps/dir/1,2/3,4", "https://www.google.com/url?q=https://otro.test", "https://maps.app.goo.gl/../x", "http://127.0.0.1/", "https://www.google.com/maps/dir/Berja/Adra"]) {
+    expect((await leer(malo)).status(), malo).toBe(422);
+  }
+
+  await page.goto("/c/demo/salidas/nueva");
+  await page.getByRole("button", { name: "Pegar sitio" }).click();
+  await page.getByLabel("Pega las coordenadas o un enlace").fill(`Quedamos aquí: ${SITIO}`);
+  await expect(page.getByTestId("estado-punto")).toContainText("Marcado en 36.8412, -2.9466");
+  await expect(page.getByLabel("Punto de encuentro", { exact: true })).toHaveValue("Venta Los Arcos");
+  // Se corrige pegando otro: cambian los dos, el punto y su nombre.
+  await page.getByLabel("Pega las coordenadas o un enlace").fill(SITIO.replace("Venta+Los+Arcos", "Bar+La+Parada").replace("36.8412", "36.8512"));
+  await expect(page.getByTestId("estado-punto")).toContainText("Marcado en 36.8512");
+  await expect(page.getByLabel("Punto de encuentro", { exact: true })).toHaveValue("Bar La Parada");
+  // Uno del móvil: no se marca nada a ojo; lleva el mapa allí y pide que se toque.
+  await page.getByLabel("Pega las coordenadas o un enlace").fill("https://maps.google.com/?q=Venta+del+Movil,+Tarragona&ftid=0x12a3fcd45bdd95c5:0x9ac1bbb7a200018e");
+  await expect(page.getByText("Te hemos llevado cerca", { exact: false })).toBeVisible();
+  await expect(page.getByLabel("Punto de encuentro", { exact: true })).toHaveValue("Venta del Movil");
+  await expect(page.locator('input[name="encuentro_lat"]')).toHaveValue("");
+  // Lento, y mientras se marca otro sitio: manda el que se ha marcado.
+  await page.route("**/api/enlace-de-ruta?**", async (ruta) => {
+    await new Promise((listo) => setTimeout(listo, 1200));
+    await ruta.continue().catch(() => {});
+  });
+  await page.getByLabel("Pega las coordenadas o un enlace").fill(SITIO);
+  await expect(page.getByText("Mirando dónde está…")).toBeVisible();
+  await page.getByRole("button", { name: /Gasolinera de la rotonda/ }).first().click();
+  await expect(page.getByText("Has marcado otro sitio mientras lo mirábamos", { exact: false })).toBeVisible();
+  await expect(page.getByLabel("Punto de encuentro", { exact: true })).toHaveValue(/Gasolinera de la rotonda/);
+  const marcado = await page.locator('input[name="encuentro_lat"]').inputValue();
+  await page.getByRole("button", { name: "La ruta", exact: true }).click();
+  await page.getByRole("button", { name: "Pegar enlace" }).click();
+  const campo = page.getByLabel("Enlace a la ruta en otra app");
+  await campo.fill("https://calimoto.com/es/calimotour/una-ruta-tr-AbCdEf1234");
+  await expect(page.getByText("Calimoto solo deja sacar la ruta con su GPX", { exact: false })).toBeVisible();
+  await expect(page.locator('input[name="ruta_enlace"]')).toHaveValue(/calimoto/);
+  await campo.fill(RUTA);
+  await expect(page.getByTestId("estado-ruta")).toContainText("Gasolinera Repsol – Mirador del Collado", { timeout: 15_000 });
+  await expect(page.getByTestId("estado-dibujo")).toContainText("4 pasos");
+  // El sitio donde se queda era de quien la crea: la ruta no lo mueve.
+  await expect(page.locator('input[name="encuentro_lat"]')).toHaveValue(marcado);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+  // Un GPX que llega con su enlace: manda el GPX, que es la ruta exacta.
+  await page.evaluate((enlace) => sessionStorage.setItem("jauria:ruta-compartida", JSON.stringify({ ruta: [[36.7, -2.1], [36.8, -2]], nombre: "La exacta", enlace })), RUTA);
+  await page.goto("/compartir-ruta");
+  await expect(page.getByTestId("estado-ruta")).toContainText("La exacta");
+  await page.waitForTimeout(1500);
+  await expect(page.getByTestId("estado-ruta")).toContainText("La exacta");
 });
 
 test("las carreteras repetidas se ven aunque el trazado lleve un punto cada pocos metros", () => {
@@ -3688,7 +3761,7 @@ test("prepara la salida paso a paso: el punto, la ruta desde un GPX, saltar lo q
     // salen los dos en la misma pantalla (auditoría del 13/12/2026: Paco pulsó el del mapa creyendo que llegaba).
     await expect(preparar.getByRole("button", { name: "Mi posición" })).toBeVisible();
     await expect(preparar.getByRole("button", { name: /Estoy aquí/ })).toHaveCount(0);
-    await preparar.getByLabel("O pega las coordenadas").fill("36.8381, -2.4597");
+    await preparar.getByLabel("O pega las coordenadas o un enlace").fill("36.8381, -2.4597");
     await expect(page.getByTestId("punto-preparar")).toContainText("Marcado");
     await preparar.getByRole("button", { name: "Guardar el punto" }).click();
     await expect(preparar.getByText("1 de 6 hechos", { exact: false })).toBeVisible();
