@@ -1071,6 +1071,11 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿Hasta cuándo puedo subir fotos, votar o pasar lista?",
       "¿Cómo organizo una concentración o un evento con inscripción?",
       "¿Cómo me inscribo en un evento del club?",
+      "No sabemos por dónde ir: ¿Jauría nos propone una ruta?",
+      "¿Puedo buscar una ruta sin montar una salida, o pasársela a un amigo que no está en Jauría?",
+      "¿Cómo sabe Jauría si una ruta tiene muchas curvas?",
+      "¿Puedo ir a la salida de otro club sin hacerme de él?",
+      "¿Pueden decir que van a una salida sin tener cuenta?",
     ],
   },
   {
@@ -1096,6 +1101,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "Nos hablamos con los intercomunicadores del casco: ¿tenemos que configurar algo?",
       "Tengo un problema en ruta, ¿cómo aviso?",
       "Necesito parar (gasolina, descansar…), ¿cómo lo digo sin llamar a nadie?",
+      "¿Qué son los cartelitos de colores y las sombras del mapa?",
     ],
   },
   {
@@ -1161,7 +1167,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
     tema: "El club, la junta y otros clubes",
     enGrupo: "El grupo y otros clubes",
     preguntas: [
-      "He pedido Jauría para mi club o grupo: ¿cómo entro?",
+      "He creado mi club o grupo: ¿cómo entro?",
       "Soy simpatizante: ¿cómo paso a ser socio?",
       "¿Dónde veo quién quiere entrar en el club?",
       "¿Podemos ser un club privado, que no vea nadie de fuera?",
@@ -1191,6 +1197,13 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿Cómo saco la lista de socios o las cuotas a Excel?",
       "¿Hay un resumen del año para la asamblea?",
       "¿Dónde está La Manada? ¿Y los comercios amigos?",
+      "¿Cómo pongo la web del club paso a paso?",
+      "¿Cómo enciendo o apago cosas del club (sede, nevera, material, normas, buzón, cuotas)?",
+      "¿Cómo sé si la sede está abierta? ¿Cómo la abro?",
+      "¿Cómo apunto lo que cojo de la nevera?",
+      "¿Quién tiene la banderola? ¿Cómo me llevo material del club?",
+      "¿Qué son los puntos de las normas? ¿Cuántos me quedan?",
+      "¿De verdad el buzón es anónimo?",
     ],
   },
   {

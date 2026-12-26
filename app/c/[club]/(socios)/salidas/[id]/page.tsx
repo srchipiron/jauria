@@ -753,7 +753,7 @@ export default async function DetalleDeSalida({
                     <div className="flex flex-col gap-1.5">
                       {motosSinTipo.map((m, i) => (
                         <label key={m.id} className="flex min-h-11 items-center gap-3 rounded-lg border px-3 text-base text-foreground has-[:checked]:border-primary">
-                          <input type="radio" name="moto_id" value={m.id} defaultChecked={i === 0} className="size-5 accent-primary" />
+                          <input type="radio" name="moto_id" value={m.id} defaultChecked={i === 0} className="size-5 shrink-0 accent-primary" />
                           {m.nombre ?? "Sin nombre"}
                         </label>
                       ))}
@@ -1293,7 +1293,7 @@ export default async function DetalleDeSalida({
                 {asistentes.map((a) => (
                   <li key={a.usuario_id}>
                     <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2 hover:bg-muted has-checked:font-semibold">
-                      <input type="checkbox" name="fue" value={a.usuario_id} aria-label={`Fue ${nombreVisible(a.perfiles)}`} defaultChecked={a.fue !== false} className="size-5 accent-[var(--primary)]" />
+                      <input type="checkbox" name="fue" value={a.usuario_id} aria-label={`Fue ${nombreVisible(a.perfiles)}`} defaultChecked={a.fue !== false} className="size-5 shrink-0 accent-[var(--primary)]" />
                       <Avatar nombre={nombreVisible(a.perfiles)} foto={a.perfiles?.foto_ruta} className="size-8 text-sm" />
                       <span className="truncate">{nombreVisible(a.perfiles)}</span>
                     </label>
@@ -1307,7 +1307,7 @@ export default async function DetalleDeSalida({
                     {otrosDelClub.map((m) => (
                       <li key={m.usuario_id}>
                         <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2 hover:bg-muted has-checked:font-semibold">
-                          <input type="checkbox" name="fue" value={m.usuario_id} aria-label={`Fue ${nombreVisible(m.perfiles)}`} className="size-5 accent-[var(--primary)]" />
+                          <input type="checkbox" name="fue" value={m.usuario_id} aria-label={`Fue ${nombreVisible(m.perfiles)}`} className="size-5 shrink-0 accent-[var(--primary)]" />
                           <span className="truncate">{nombreVisible(m.perfiles)}</span>
                         </label>
                       </li>

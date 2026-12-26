@@ -39,7 +39,7 @@ export default async function MaterialDelClub({ params }: { params: Promise<{ cl
               : "Este club no lleva el material en Jauría."}
         </Vacio>
         {puede("club.administrar") && esClub(club.tipo) ? (
-          <Link href={`/c/${slug}/junta/funciones`} className="font-semibold text-primary underline underline-offset-4">
+          <Link href={`/c/${slug}/junta/funciones`} className="inline-flex min-h-11 items-center self-start font-semibold text-primary underline underline-offset-4">
             Ir a «Lo que usa el club»
           </Link>
         ) : null}

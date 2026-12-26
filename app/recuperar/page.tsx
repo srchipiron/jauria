@@ -15,8 +15,8 @@ export default async function Recuperar({ searchParams }: { searchParams: Promis
   const { caducado } = await searchParams;
   return (
     <main className="fondo-club mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-5 py-8">
-      <Link href="/entrar" className="inline-flex items-center gap-1.5 self-start text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-5" />
+      <Link href="/entrar" className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" />
         Volver a entrar
       </Link>
       <Marca />

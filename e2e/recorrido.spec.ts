@@ -3024,6 +3024,7 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
 
     // La ayuda tampoco habla de socias ni presidentas.
     await page.goto("/c/ejemplo-norte/ayuda");
+    await page.getByRole("heading", { name: "Tu perfil, tu moto y tu cuenta" }).click();
     await expect(page.getByText("¿Puedo salir en femenino?")).toBeVisible();
     await expect(page.getByText(/«Socia» o «Presidenta»/)).toHaveCount(0);
     // Ni la pregunta de la Liga se queda en «entre 10 en un grupo y entre 5 en un grupo».
@@ -3035,7 +3036,7 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
     await expect(page.getByText(/^Era simpatizante/)).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "El grupo y otros clubes" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "El club, la junta y otros clubes" })).toHaveCount(0);
-    const temaPerfil = page.locator("section", { has: page.getByRole("heading", { name: "Tu perfil, tu moto y tu cuenta" }) });
+    const temaPerfil = page.locator("details", { has: page.getByRole("heading", { name: "Tu perfil, tu moto y tu cuenta" }) });
     await expect(temaPerfil.getByText("¿Puedo salir en femenino?")).toBeVisible();
     // Y sin «otro grupo o grupo» al decir «club o grupo» con palabras de grupo.
     await expect(page.getByText(/grupo o grupo/)).toHaveCount(0);
@@ -3255,6 +3256,84 @@ test("el simpatizante pide ser socio con un toque y la junta lo ve con su ficha"
   await tarjeta.getByRole("button", { name: "Descartar" }).click();
   await expect(junta.getByText("Ya es simpatizante y quiere ser socio")).toHaveCount(0);
   await contexto.close();
+});
+
+test("la ayuda sale por temas plegados, y «Volver» lleva a la pantalla de la que se viene", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/ayuda");
+  const pregunta = page.getByText("¿Cómo me apunto a una salida?", { exact: true });
+  await expect(pregunta).toBeHidden();
+  await page.getByRole("heading", { name: "Antes de salir" }).click();
+  await expect(pregunta).toBeVisible();
+  // De Perfil a Descuentos y vuelta; abierta de primeras, al inicio.
+  await page.goto("/c/demo/perfil");
+  await page.getByRole("link", { name: "Descuentos" }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Descuentos" })).toBeVisible();
+  await page.getByRole("link", { name: "Volver", exact: true }).click();
+  await expect(page).toHaveURL(/\/perfil$/);
+  // Con una pantalla de dentro por medio, tampoco da vueltas entre las dos.
+  await page.locator('main a[href$="/taller"]').first().click();
+  await page.locator('main a[href*="/taller/"]').first().click();
+  await expect(page).toHaveURL(/\/taller\/.+/);
+  await page.getByRole("link", { name: "Mi taller", exact: true }).click();
+  await expect(page).toHaveURL(/\/taller$/);
+  await page.getByRole("link", { name: "Volver", exact: true }).click();
+  await expect(page).toHaveURL(/\/perfil$/);
+  await page.goto("/c/demo/peligros");
+  await page.getByRole("link", { name: "Volver", exact: true }).click();
+  await expect(page).toHaveURL(/\/inicio$/);
+});
+
+test("si la página llega cortada por la cobertura, se vuelve a pedir sola; y si sigue mal, no se queda en bucle", async ({ browser }) => {
+  for (const cortadas of [1, 2]) {
+    // Sin el «service worker»: respondería él a la segunda y se saltaría el corte.
+    const movil = await browser.newContext({ serviceWorkers: "block" });
+    const page = await movil.newPage();
+    let veces = 0;
+    await page.route("**/rutas", async (ruta) => {
+      veces++;
+      const respuesta = await ruta.fetch();
+      const texto = await respuesta.text();
+      await ruta.fulfill({ response: respuesta, body: veces <= cortadas ? texto.slice(0, Math.floor(texto.length * 0.7)) : texto });
+    });
+    // Con antena pero sin datos: no se recarga hasta que se llega a Jauría de verdad.
+    let conDatos = false;
+    await page.route("**/icono.svg", (ruta) => (conDatos ? ruta.continue() : ruta.abort()));
+    await page.goto("/rutas");
+    await expect(page.getByText(/La vuelvo a pedir en cuanto haya cobertura/)).toBeVisible();
+    await page.waitForTimeout(1000);
+    expect(veces).toBe(1);
+    conDatos = true;
+    await expect.poll(() => veces).toBe(2);
+    if (cortadas === 2) {
+      // Cortada otra vez: se dice y se espera a que lo pida la persona.
+      await expect(page.getByRole("heading", { name: "Se ha cortado la conexión" })).toBeVisible();
+      await page.waitForTimeout(1500);
+      expect(veces).toBe(2);
+      await page.getByRole("button", { name: "Reintentar" }).click();
+    }
+    await expect(page.getByRole("heading", { level: 1, name: "Rutas abiertas" })).toBeVisible();
+    await expect(page.getByText("Se ha cortado la conexión")).toHaveCount(0);
+    await movil.close();
+  }
+});
+
+test("sin rutas abiertas por venir, se dice y se da por dónde seguir, sin filtros ni mapa vacíos", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data } = await servicio.from("salidas").select("id").eq("abierta", true).gt("fecha", new Date().toISOString());
+  const ids = data!.map((s) => s.id as string);
+  expect(ids.length).toBeGreaterThan(0);
+  try {
+    await servicio.from("salidas").update({ abierta: false }).in("id", ids);
+    await page.goto("/rutas");
+    await expect(page.getByRole("heading", { name: "Ahora mismo no hay ninguna abierta" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Cuándo" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Ver clubes y grupos" })).toHaveAttribute("href", "/clubes");
+  } finally {
+    await servicio.from("salidas").update({ abierta: true }).in("id", ids);
+  }
 });
 
 test("la ayuda encuentra respuestas aunque se escriba con faltas", async ({ page }) => {

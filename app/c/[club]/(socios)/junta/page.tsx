@@ -292,7 +292,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                 <li key={n.id}>
                   <Link href={`/c/${slug}/junta/noticia/${n.id}`} className="flex items-center gap-3 px-1 py-3 hover:bg-muted">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold">{n.titulo}</p>
+                      <p className="font-semibold">{n.titulo}</p>
                       <p className="text-sm text-muted-foreground">
                         {fechaCorta(n.publicada_en)} · {n.visibilidad === "publica" ? "Pública" : `Solo ${pal.socios}`}
                         {n.fotos.length ? ` · ${n.fotos.length} ${n.fotos.length === 1 ? "foto" : "fotos"}` : ""}
@@ -364,9 +364,9 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                         </p>
                       ) : null}
                       {mensaje ? <p className="mt-1 text-foreground/85">{mensaje}</p> : null}
-                      <div className="mt-3 flex flex-col gap-1.5 text-sm">
-                        <a href={`mailto:${encodeURIComponent(s.email)}`} className="inline-flex items-center gap-2 text-primary"><Mail className="size-4" />{s.email}</a>
-                        {s.telefono ? <a href={`tel:${s.telefono.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 text-primary"><Phone className="size-4" />{s.telefono}</a> : null}
+                      <div className="mt-2 flex flex-col text-sm">
+                        <a href={`mailto:${encodeURIComponent(s.email)}`} className="inline-flex min-h-11 items-center gap-2 self-start text-primary"><Mail className="size-4" />{s.email}</a>
+                        {s.telefono ? <a href={`tel:${s.telefono.replace(/\s/g, "")}`} className="inline-flex min-h-11 items-center gap-2 self-start text-primary"><Phone className="size-4" />{s.telefono}</a> : null}
                         {s.moto ? <span className="inline-flex items-center gap-2 text-muted-foreground"><Bike className="size-4" />{s.moto}</span> : null}
                       </div>
                       {s.usuario_id ? (

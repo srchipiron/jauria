@@ -85,7 +85,7 @@ export function FormularioNuevaSalida({
                 <p className="text-sm text-muted-foreground">Una ruta libre solo la ve la gente del club: no sale en la web pública.</p>
               ) : (
                 <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
-                  <input type="checkbox" name="abierta" defaultChecked={base?.abierta} className="mt-1 size-5 accent-(--primary)" />
+                  <input type="checkbox" name="abierta" defaultChecked={base?.abierta} className="mt-1 size-5 shrink-0 accent-(--primary)" />
                   <span>
                     <span className="block font-semibold">Salida abierta</span>
                     <span className="text-sm text-muted-foreground">La ve cualquiera: sale en la web y, si es oficial, en «Rutas abiertas» de Jauría para que los moteros de fuera puedan pediros venir. Si no la marcas, solo la ve vuestra gente.</span>

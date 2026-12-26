@@ -36,7 +36,7 @@ export default async function EditarNoticia({ params }: { params: Promise<{ club
         {club.tipo === "grupo" ? "Organizar el grupo" : "Panel de la junta"}
       </Link>
 
-      <h1 className="text-2xl font-extrabold tracking-tight">Editar noticia</h1>
+      <h1 className="titular text-4xl">Editar noticia</h1>
 
       <Card>
         <Formulario accion={guardarNoticia.bind(null, slug, id)} boton="Guardar cambios" guardarALaVista vaciar={false}>
@@ -89,7 +89,7 @@ export default async function EditarNoticia({ params }: { params: Promise<{ club
         <p className="mb-3 text-sm text-muted-foreground">Se borra del todo, con sus fotos. No se puede deshacer.</p>
         <Formulario accion={borrarNoticia.bind(null, slug, id)} boton="Borrar esta noticia" variante="peligro">
               <label className="mb-1 flex items-center gap-2 text-sm">
-                <input type="checkbox" name="seguro" className="size-5 accent-(--primary)" />
+                <input type="checkbox" name="seguro" className="size-5 shrink-0 accent-(--primary)" />
                 Sí, quiero borrarla para siempre
               </label>
         </Formulario>

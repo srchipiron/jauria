@@ -81,7 +81,7 @@ export function CamposComercio({ comercio }: { comercio?: Comercio }) {
         <div className="grid grid-cols-2 gap-2">
           {CATEGORIAS_COMERCIO.map((c) => (
             <label key={c.valor} className="flex min-h-12 items-center gap-2 rounded-lg border px-3 has-checked:border-primary has-checked:bg-primary/10">
-              <input type="radio" name="categoria" value={c.valor} defaultChecked={(comercio?.categoria ?? "taller") === c.valor} className="size-5 accent-(--primary)" />
+              <input type="radio" name="categoria" value={c.valor} defaultChecked={(comercio?.categoria ?? "taller") === c.valor} className="size-5 shrink-0 accent-(--primary)" />
               <span aria-hidden="true">{c.emoji}</span>
               <span className="text-sm font-semibold">{c.nombre}</span>
             </label>
@@ -118,7 +118,7 @@ export function CamposComercio({ comercio }: { comercio?: Comercio }) {
         />
       </div>
       <label className="flex items-start gap-3 rounded-lg border p-3">
-        <input type="checkbox" name="publico" defaultChecked={comercio?.publico ?? true} className="mt-0.5 size-5 accent-(--primary)" />
+        <input type="checkbox" name="publico" defaultChecked={comercio?.publico ?? true} className="mt-0.5 size-5 shrink-0 accent-(--primary)" />
         <span>
           <span className="block font-semibold">Que salga también en la web del club</span>
           <span className="text-sm text-muted-foreground">Así el descuento anima a hacerse socio. Si no, solo lo ven los socios.</span>

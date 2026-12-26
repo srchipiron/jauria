@@ -89,11 +89,11 @@ export function InscripcionPorPasos({ slug, salidaId, config, grupo }: { slug: s
       contenido: (
         <div className="flex flex-col gap-2">
           <label className="flex min-h-12 items-center gap-3 rounded-lg border px-3 has-checked:border-primary has-checked:bg-primary/10">
-            <input type="checkbox" name="talla" defaultChecked={config.inscripcion_talla} className="size-5 accent-(--primary)" />
+            <input type="checkbox" name="talla" defaultChecked={config.inscripcion_talla} className="size-5 shrink-0 accent-(--primary)" />
             <span className="font-semibold">La talla de camiseta</span>
           </label>
           <label className="flex min-h-12 items-center gap-3 rounded-lg border px-3 has-checked:border-primary has-checked:bg-primary/10">
-            <input type="checkbox" name="comida" defaultChecked={config.inscripcion_comida} className="size-5 accent-(--primary)" />
+            <input type="checkbox" name="comida" defaultChecked={config.inscripcion_comida} className="size-5 shrink-0 accent-(--primary)" />
             <span className="font-semibold">Si se quedan a comer o cenar</span>
           </label>
         </div>

@@ -34,7 +34,7 @@ export default async function Buzon({ params }: { params: Promise<{ club: string
               : "Este club no usa el buzón en Jauría."}
         </Vacio>
         {puede("club.administrar") && esClub(club.tipo) ? (
-          <Link href={`/c/${slug}/junta/funciones`} className="font-semibold text-primary underline underline-offset-4">
+          <Link href={`/c/${slug}/junta/funciones`} className="inline-flex min-h-11 items-center self-start font-semibold text-primary underline underline-offset-4">
             Ir a «Lo que usa el club»
           </Link>
         ) : null}
@@ -74,11 +74,11 @@ export default async function Buzon({ params }: { params: Promise<{ club: string
               <fieldset className="flex flex-col gap-2">
                 <legend className="mb-1 font-semibold">Para</legend>
                 <label className="flex min-h-12 items-center gap-3 rounded-lg border border-tono/10 px-3">
-                  <input type="radio" name="para" value="junta" defaultChecked className="size-5 accent-(--primary)" />
+                  <input type="radio" name="para" value="junta" defaultChecked className="size-5 shrink-0 accent-(--primary)" />
                   Toda la junta
                 </label>
                 <label className="flex min-h-12 items-center gap-3 rounded-lg border border-tono/10 px-3">
-                  <input type="radio" name="para" value="presidencia" className="size-5 accent-(--primary)" />
+                  <input type="radio" name="para" value="presidencia" className="size-5 shrink-0 accent-(--primary)" />
                   Solo la presidencia
                 </label>
               </fieldset>

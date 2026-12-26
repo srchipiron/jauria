@@ -4,6 +4,7 @@ import { Barlow, Barlow_Condensed } from "next/font/google";
 // se queda esperándolos antes de enseñar la pantalla (hasta 13 s medidos). Son 11 KB.
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
+import { ReaplicarTema } from "@/components/reaplicar-tema";
 import { RegistrarSw } from "@/components/registrar-sw";
 import { Medidor } from "@/components/medidor";
 import { entorno, VERSION } from "@/lib/novedades";
@@ -66,6 +67,8 @@ export default function Marco({ children }: { children: React.ReactNode }) {
       </head>
       <body className="min-h-dvh">
         {children}
+        {/* Si React vuelve a montar la página entera al abrirla (pasa muy de vez en cuando), se lleva el tema: se repone. */}
+        <ReaplicarTema />
         <RegistrarSw />
         <Medidor version={VERSION} entorno={entorno()} />
       </body>

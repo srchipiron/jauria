@@ -77,7 +77,7 @@ export function BloqueInscripcion({
           {!mia.pagada && !empezada ? (
             <Formulario accion={quitarInscripcion.bind(null, slug, salidaId, mia.id)} boton="Quitar mi inscripción" variante="ghost">
               <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="seguro" className="size-5 accent-(--primary)" />
+                <input type="checkbox" name="seguro" className="size-5 shrink-0 accent-(--primary)" />
                 Sí, ya no voy a ir
               </label>
             </Formulario>
@@ -135,7 +135,7 @@ export function BloqueInscripcion({
           ) : null}
           {config.inscripcion_comida ? (
             <label className="flex min-h-12 items-center gap-3 rounded-lg border px-3 has-checked:border-primary has-checked:bg-primary/10">
-              <input type="checkbox" name="comida" className="size-5 accent-(--primary)" />
+              <input type="checkbox" name="comida" className="size-5 shrink-0 accent-(--primary)" />
               <span className="font-semibold">Me quedo a comer (o a cenar)</span>
             </label>
           ) : null}
@@ -171,7 +171,7 @@ export function CamposConfigInscripcion({ config, tipo }: { config: ConfigInscri
   return (
     <>
       <label className="flex items-start gap-3 rounded-lg border p-3 has-checked:border-primary has-checked:bg-primary/10">
-        <input type="checkbox" name="inscripcion" defaultChecked={config.inscripcion} className="mt-0.5 size-5 accent-(--primary)" />
+        <input type="checkbox" name="inscripcion" defaultChecked={config.inscripcion} className="mt-0.5 size-5 shrink-0 accent-(--primary)" />
         <span>
           <span className="block font-semibold">Esta salida lleva inscripción</span>
           <span className="text-sm text-muted-foreground">
@@ -194,11 +194,11 @@ export function CamposConfigInscripcion({ config, tipo }: { config: ConfigInscri
         <ElegirFecha id="ins-hasta" name="hasta" horaPorDefecto="22:00" horas={["12:00", "14:00", "20:00", "22:00"]} defaultValue={config.inscripcion_hasta ? isoAFechaLocal(config.inscripcion_hasta) : ""} />
       </Campo>
       <label className="flex min-h-12 items-center gap-3 rounded-lg border px-3 has-checked:border-primary has-checked:bg-primary/10">
-        <input type="checkbox" name="talla" defaultChecked={config.inscripcion_talla} className="size-5 accent-(--primary)" />
+        <input type="checkbox" name="talla" defaultChecked={config.inscripcion_talla} className="size-5 shrink-0 accent-(--primary)" />
         <span className="font-semibold">Pedir talla de camiseta</span>
       </label>
       <label className="flex min-h-12 items-center gap-3 rounded-lg border px-3 has-checked:border-primary has-checked:bg-primary/10">
-        <input type="checkbox" name="comida" defaultChecked={config.inscripcion_comida} className="size-5 accent-(--primary)" />
+        <input type="checkbox" name="comida" defaultChecked={config.inscripcion_comida} className="size-5 shrink-0 accent-(--primary)" />
         <span className="font-semibold">Preguntar si se quedan a comer o cenar</span>
       </label>
     </>

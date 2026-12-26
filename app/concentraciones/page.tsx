@@ -93,7 +93,12 @@ export default async function Concentraciones() {
             </section>
           ))
         ) : (
-          <p className="border-l-4 border-primary py-2 pl-4 text-lg">Aún no hay concentraciones anunciadas. Vuelve pronto.</p>
+          <div className="flex flex-col gap-2 border-l-4 border-primary py-2 pl-4">
+            <p className="text-lg">Aún no hay concentraciones anunciadas. En cuanto un club abra la inscripción de la suya, saldrá aquí.</p>
+            <Link href="/rutas" className="inline-flex min-h-11 items-center self-start font-semibold text-primary underline underline-offset-4">
+              Mientras, mira las rutas abiertas
+            </Link>
+          </div>
         )}
 
         <section className="border-t border-tono/10 pt-6">

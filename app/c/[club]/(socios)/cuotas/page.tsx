@@ -181,7 +181,7 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
                 <div className="mt-3">
                   <Formulario accion={borrarCuota.bind(null, slug, c.id)} boton="Borrar esta cuota" variante="ghost">
                     <label className="flex items-center gap-2 text-sm">
-                      <input type="checkbox" name="seguro" className="size-5 accent-(--primary)" />
+                      <input type="checkbox" name="seguro" className="size-5 shrink-0 accent-(--primary)" />
                       Sí, borrarla con todos sus pagos apuntados
                     </label>
                   </Formulario>

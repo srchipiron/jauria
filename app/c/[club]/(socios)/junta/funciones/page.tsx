@@ -23,8 +23,8 @@ export default async function Funciones({ params }: { params: Promise<{ club: st
   return (
     <>
       <div>
-        <Link href={`/c/${slug}/junta`} className="mb-2 inline-flex min-h-11 items-center gap-1 font-semibold text-muted-foreground">
-          <ArrowLeft className="size-5" /> Volver
+        <Link href={`/c/${slug}/junta`} className="mb-2 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="size-4" /> Panel de la junta
         </Link>
         <h1 className="titular text-3xl">Lo que usa vuestro {pal.club}</h1>
         <p className="mt-1 text-lg text-muted-foreground">
@@ -44,7 +44,7 @@ export default async function Funciones({ params }: { params: Promise<{ club: st
                   type="checkbox"
                   name={f.columna}
                   defaultChecked={f.alReves ? !valor(f.columna) : valor(f.columna)}
-                  className="mt-1 size-5 accent-(--primary)"
+                  className="mt-1 size-5 shrink-0 accent-(--primary)"
                 />
                 <span>
                   <span className="block font-bold">{f.titulo}</span>

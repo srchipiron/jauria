@@ -365,7 +365,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
                   </p>
                   <Formulario accion={darDeBaja.bind(null, slug, ficha.usuario_id)} boton={`Dar de baja a ${apelativo}`} variante="outline">
                   <label className="mb-1 flex items-center gap-2 text-sm">
-                    <input type="checkbox" name="seguro" className="size-5 accent-(--primary)" />
+                    <input type="checkbox" name="seguro" className="size-5 shrink-0 accent-(--primary)" />
                     Sí, quiero darle de baja
                   </label>
                   </Formulario>

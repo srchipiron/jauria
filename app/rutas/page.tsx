@@ -113,7 +113,7 @@ export default async function Rutas() {
           </p>
           <h1 className="titular text-5xl">Rutas abiertas</h1>
           <p className="mt-3 text-xl text-foreground/90">
-            Las salidas que los clubes y grupos abren a todo el mundo. Elige provincia y moto, y vente a rodar con otros.
+            Las salidas que los clubes y grupos abren a todo el mundo. Mira la que te pille cerca y vente a rodar con otros.
           </p>
           <Button asChild className="mt-4 h-12 w-full sm:w-auto">
             <Link href="/rutas/cerca-de-ti">¿Por dónde vamos? Te propongo una ruta</Link>

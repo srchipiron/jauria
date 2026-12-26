@@ -1,3 +1,4 @@
+import { Volver } from "@/components/volver";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActualizarApp } from "@/components/actualizar-app";
@@ -156,6 +157,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
               al pasar de una pantalla a otra (antes cada una se centraba a su ancho). */}
           <main className="mx-auto flex max-w-xl flex-col gap-8 px-5 pt-6 pb-28 lg:max-w-3xl lg:px-10 lg:pt-10 lg:pb-12 xl:max-w-5xl xl:[&:not(:has([data-pantalla-ancha]))>*]:max-w-3xl">
             <ActualizarApp />
+            <Volver slug={club.slug} />
             {children}
             {/* En el chat (que marca `data-sin-pie`) el pie sobra: quedaba entre la caja de escribir y el menú. */}
             <Pie className="pt-4 [main:has([data-sin-pie])_&]:hidden" />

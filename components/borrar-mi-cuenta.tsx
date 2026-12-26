@@ -23,7 +23,7 @@ export async function BorrarMiCuenta() {
         </Campo>
       )}
       <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-destructive has-checked:bg-destructive/10">
-        <input type="checkbox" name="seguro" className="mt-1 size-5 accent-[var(--destructive)]" />
+        <input type="checkbox" name="seguro" className="mt-1 size-5 shrink-0 accent-[var(--destructive)]" />
         <span>Sí, quiero borrar mi cuenta y todo lo mío</span>
       </label>
     </Formulario>
