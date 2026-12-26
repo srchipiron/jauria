@@ -23,7 +23,7 @@ const ESCRIBE = /\b(insert\s+into|update\s+\S+\s+set|delete\s+from|truncate|drop
 const PERMISO_DUENO = "-- con permiso del dueño";
 
 // Lo que se pone delante de una orden y no la cambia: «timeout 60 git …», «nohup git …», «FOO=1 git …».
-const DELANTE = /^(?:(?:sudo|env|time|exec|command|nohup|nice(?:\s+-n\s+\S+)?|then|do|else|!|\{)\s+|timeout\s+(?:-[ks]\s+\S+\s+|-\S+\s+)*\d\S*\s+|\w+=\S*\s+)/;
+const DELANTE = /^(?:(?:sudo|env|time|exec|command|nohup|nice(?:\s+-n\s+\S+)?|if|while|until|then|do|else|!|\{)\s+|timeout\s+(?:-[ks]\s+\S+\s+|-\S+\s+)*\d\S*\s+|\w+=\S*\s+)/;
 
 /** La orden sin lo de delante, y «git -C carpeta push» como «git push». */
 function pelada(orden) {
@@ -37,11 +37,13 @@ function pelada(orden) {
 
 /** Quita los textos (lo de dentro de un «<<EOF … EOF» y de las comillas) y deja las órdenes, una por elemento. */
 export function ordenes(linea) {
-  let s = linea;
+  let s = linea.replace(/\\\n/g, " ");
   // «<<'EOF' … EOF»: el cuerpo es texto, no órdenes.
   s = s.replace(/<<-?\s*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n\s*\2(?=\n|$)/g, (m) => m.slice(0, m.indexOf("\n")));
   // «bash -c "…"»: lo de dentro sí se ejecuta.
-  const dentro = [...s.matchAll(/\b(?:ba|z)?sh\s+-\w*c\s+(?:'([^']*)'|"((?:[^"\\]|\\.)*)")/g)].flatMap((m) => ordenes(m[1] ?? m[2]));
+  // (salvo si es a su vez un texto entre comillas: por eso se miran también las comillas sueltas, y se dejan pasar).
+  const trozos = s.matchAll(/\b(?:ba|z)?sh(?:\s+-\w+)*\s+-\w*c\s+(?:'([^']*)'|"((?:[^"\\]|\\.)*)")|'[^']*'|"(?:[^"\\]|\\.)*"/g);
+  const dentro = [...trozos].flatMap((m) => ordenes(m[1] ?? m[2] ?? ""));
   // Una palabra suelta entre comillas («git push origin "main"») sigue siendo parte de la orden.
   s = s.replace(/(?<=[\s=])(['"])([\w@:/.+=?&${}-]+)\1(?=\s|$|;|\))/g, "$2");
   // Comillas: lo de dentro es texto (un mensaje, un echo, un python -c…).
